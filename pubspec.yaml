@@ -1,0 +1,84 @@
+name: iran_app
+description: "Ìran: family tree, lineage, memories and health history."
+publish_to: none
+version: 0.18.2+23
+
+environment:
+  sdk: ^3.5.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:           # Material/Cupertino texts and right-to-left for Arabic
+    sdk: flutter
+  intl: any                        # dates and numbers per language (version pinned by flutter_localizations)
+  flutter_riverpod: ^2.6.1        # state management
+  dio: ^5.8.0                     # HTTP client with interceptors (token refresh)
+  flutter_secure_storage: ^11.2.0  # keeps tokens in Keychain / Keystore
+  google_fonts: ^8.2.1            # Plus Jakarta Sans + Inter
+  url_launcher: ^6.3.1            # tap a phone number to call, a social link to open it
+  image_picker: ^1.1.2            # choose photos from the gallery or camera
+  file_picker: ^13.6.3       # pick a .ged file to import
+  share_plus: ^13.3.1       # share / save the exported .ged file
+  pdf: ^3.11.1              # draw the printable tree
+  printing: ^5.13.4         # print dialog, "Save as PDF", share, and Noto fonts for Yorùbá letters
+  video_player: ^2.10.0      # play memory videos (Android, iOS, web)
+  record: ^6.1.1             # record voice notes (AAC on phones, Opus on web)
+  just_audio: ^0.10.4        # play voice notes
+  path_provider: ^2.1.5      # temp file for a recording on phones
+  cross_file: ^0.3.4         # read a recording's bytes on every platform
+  flutter_map: ^8.2.1        # the migration map (OpenStreetMap tiles)
+  latlong2: ^0.9.1           # coordinates for flutter_map
+  shared_preferences: ^2.3.2      # small settings on the device (theme)
+  firebase_core: ^5.1.0           # Firebase setup (push notifications)
+  firebase_messaging: ^17.0.1     # receive reminders as push notifications
+
+# image 4.11 (pulled in by pdf/printing) needs archive 4.4+ (ZLibDecoder.decodeLazy);
+# an older archive pinned by the icon/splash tools breaks the build. Remove once they catch up.
+dependency_overrides:
+  archive: ^4.5.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  flutter_native_splash: ^2.4.4   # native launch screen: run `dart run flutter_native_splash:create`
+  flutter_launcher_icons: ^0.14.4 # app icons: run `dart run flutter_launcher_icons`
+
+flutter:
+  uses-material-design: true
+  generate: true                   # builds lib/l10n/app_localizations.dart from the .arb files (see l10n.yaml)
+
+# Shown by the OS for the split second before Flutter starts; then the animated splash takes over.
+flutter_native_splash:
+  color: "#F5F2EC"
+  image: assets/icon/splash.png
+  color_dark: "#14161E"
+  image_dark: assets/icon/splash_dark.png
+  android_12:
+    color: "#F5F2EC"
+    image: assets/icon/splash.png
+    color_dark: "#14161E"
+    image_dark: assets/icon/splash_dark.png
+  web: true
+
+# The Ìrókò roots mark on indigo. Source art is drawn by assets/icon/make_icons.py.
+flutter_launcher_icons:
+  image_path: assets/icon/icon.png
+  android: true
+  adaptive_icon_background: "#1E2A5A"
+  adaptive_icon_foreground: assets/icon/icon_foreground.png
+  adaptive_icon_monochrome: assets/icon/icon_monochrome.png
+  ios: true
+  remove_alpha_ios: true
+  web:
+    generate: true
+    image_path: assets/icon/icon.png
+    background_color: "#1E2A5A"
+    theme_color: "#1E2A5A"
+  windows:
+    generate: true
+    image_path: assets/icon/icon.png
+  macos:
+    generate: true
+    image_path: assets/icon/icon.png

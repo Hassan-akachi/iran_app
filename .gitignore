@@ -1,0 +1,7 @@
+
+# demo builds
+dist/
+
+# Project exclude paths
+/.dart_tool/
+/build/

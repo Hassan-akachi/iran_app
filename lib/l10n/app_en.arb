@@ -1,0 +1,1182 @@
+{
+  "@@locale": "en",
+  "appName": "Ìran",
+  "tryAgain": "Try again",
+  "wakingServer": "Waking up the server…",
+  "wakingServerLong": "Waking up the server… this can take up to a minute.",
+  "tagline": "Your family’s lineage, memories and history",
+  "yourName": "Your name",
+  "yourNameHint": "e.g. Tolulope Ogunleye",
+  "enterYourName": "Enter your name",
+  "email": "Email",
+  "enterValidEmail": "Enter a valid email",
+  "password": "Password",
+  "atLeast8": "At least 8 characters",
+  "hidePassword": "Hide password",
+  "showPassword": "Show password",
+  "enterPassword": "Enter your password",
+  "acceptTermsError": "Please accept the Terms of Use and Privacy Policy to create an account.",
+  "createAccount": "Create account",
+  "logIn": "Log in",
+  "haveAccount": "I already have an account",
+  "createAnAccount": "Create an account",
+  "useDemo": "Use the demo family",
+  "privacyPolicy": "Privacy Policy",
+  "termsOfUse": "Terms of Use",
+  "agreePrefix": "I’m 18 or older (or have a parent’s or guardian’s permission) and I agree to the ",
+  "agreeAnd": " and ",
+  "ourTermsTitle": "Our Terms and Privacy Policy",
+  "ourTermsBody": "Before you continue, please read and accept them. In short: your family’s information is private to your family, health records follow the privacy you choose, we never sell your data, and you can ask us to correct or delete it at any time.",
+  "healthConsentTitle": "Storing health information",
+  "healthConsentBody": "Health information is sensitive. To add it, we need your permission to store it.\n\n• You choose who sees each record: only you, close family, or the whole family.\n• It is never sold or used for advertising, and never included in exports.\n• Ìran is not medical advice.\n• You can withdraw this permission any time in Settings.",
+  "readPrivacySection5": "Read the Privacy Policy (section 5)",
+  "notNow": "Not now",
+  "iAgree": "I agree",
+  "settings": "Settings",
+  "appearance": "Appearance",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "language": "Language",
+  "appLanguage": "App language",
+  "followPhone": "Same as my phone",
+  "relationshipWords": "Relationship words",
+  "notifications": "Notifications",
+  "reminders": "Reminders",
+  "remindersSubtitle": "Birthdays, anniversaries and events",
+  "helpFaqs": "Help & FAQs",
+  "helpFaqsSubtitle": "Adding relatives, joining a family, claiming your profile…",
+  "replayTour": "Replay the app tour",
+  "replayTourSubtitle": "The guided tour plays next time you open a family",
+  "replayTourDone": "Done. Open any family to see the tour again.",
+  "privacyLegal": "Privacy & legal",
+  "allowHealth": "Allow storing my health information",
+  "allowHealthSubtitle": "Needed to add health records. Turning it off keeps existing records until you delete them, but no new ones can be added.",
+  "about": "About",
+  "server": "Server",
+  "logOut": "Log out",
+  "deleteMyAccount": "Delete my account",
+  "englishOnlyNote": "Health history, GEDCOM import and export, print options, help articles and the legal documents are in English for now.",
+  "remindersMaster": "Birthday, anniversary and event reminders",
+  "remindAhead": "Remind me ahead",
+  "remindAheadSubtitle": "You always get one on the day too",
+  "daysBefore": "{count, plural, =0{Only on the day} =1{1 day before} other{{count} days before}}",
+  "@daysBefore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "remindAt": "At",
+  "timeZone": "Time zone",
+  "usePhoneZone": "Use this phone’s: {zone}",
+  "@usePhoneZone": {
+    "placeholders": {
+      "zone": {
+        "type": "String"
+      }
+    }
+  },
+  "matchesPhone": "Matches this phone",
+  "emailHeading": "Email",
+  "emailReminders": "Email me reminders too",
+  "emailRemindersSubtitle": "The same reminders, also sent to your email address",
+  "weeklyDigest": "Weekly family digest",
+  "weeklyDigestSubtitle": "Sunday evening: what’s coming up, new memories and new relatives",
+  "sendTest": "Send me a test notification",
+  "remindersWhere": "Reminders go to every phone you’re logged in on, and to your inbox.",
+  "accountDeleted": "Your account has been deleted. Ó dàbọ̀.",
+  "cantBeUndone": "This can’t be undone.",
+  "deleted": "Deleted",
+  "kept": "Kept",
+  "delAccountData": "Your account, sign-in, devices, notifications and settings.",
+  "delYourContent": "Memories, events and health records you added, with their photos, videos and voice notes.",
+  "delYourHealth": "Health records on your own profile, whoever added them.",
+  "delSoleFamilies": "Any family where you are the only member, with everything in it.",
+  "keptProfile": "Your profile on each family tree, no longer linked to you. Relatives built the tree together; a family admin can edit or remove it.",
+  "keptFamilies": "Families with other members carry on. If you are the Owner, the longest-serving admin (or member) becomes Owner.",
+  "readPrivacy": "Read the Privacy Policy",
+  "yourPassword": "Your password",
+  "typeToConfirm": "Type {word} to confirm",
+  "@typeToConfirm": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteForGood": "Delete my account for good",
+  "exportFirst": "Rather keep your memories? Export your family tree first from the family’s ⓘ menu → GEDCOM.",
+  "account": "Account",
+  "settingsHelp": "Settings & help",
+  "family": "Family",
+  "yourFamilies": "Your families",
+  "atAGlance": "At a glance",
+  "startNewTree": "Start a new family tree",
+  "joinWithCode": "Join with an invite code",
+  "inviteCode": "Invite code",
+  "check": "Check",
+  "inviteStatus": "This invite is {status}.",
+  "@inviteStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteExpired": "expired",
+  "inviteUsedUp": "used up",
+  "inviteRevoked": "revoked",
+  "joinFamilyQ": "Join {family}?",
+  "@joinFamilyQ": {
+    "placeholders": {
+      "family": {
+        "type": "String"
+      }
+    }
+  },
+  "joinAs": "You’ll join as {role}.",
+  "@joinAs": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "joinAsLinked": "You’ll join as {role}, linked to {person} on the tree.",
+  "@joinAsLinked": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      },
+      "person": {
+        "type": "String"
+      }
+    }
+  },
+  "cancel": "Cancel",
+  "join": "Join",
+  "welcomeLinked": "Welcome to the {family}! You’re already linked to your profile on the tree.",
+  "@welcomeLinked": {
+    "placeholders": {
+      "family": {
+        "type": "String"
+      }
+    }
+  },
+  "welcomeClaim": "Welcome to the {family}! Find yourself on the tree, tap your card and choose “This is me”.",
+  "@welcomeClaim": {
+    "placeholders": {
+      "family": {
+        "type": "String"
+      }
+    }
+  },
+  "roleOwner": "Owner",
+  "roleAdmin": "Admin",
+  "roleEditor": "Editor",
+  "roleContributor": "Contributor",
+  "roleViewer": "Viewer",
+  "welcomeToIran": "Welcome to Ìran",
+  "welcomeName": "Welcome, {name}!",
+  "@welcomeName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "familyAlreadyOn": "Is your family already on Ìran?",
+  "step1Title": "Get an invite code",
+  "step1Body": "Ask a relative who manages your family on Ìran to send you a code, like K7MQ-4XPA.",
+  "step2Title": "Join the family",
+  "step2Body": "Tap “Join with a code” below and enter it.",
+  "step3Title": "Claim your profile",
+  "step3Body": "Relatives may have added you already. Tap your card on the tree and choose “This is me”.",
+  "joinWithCodeShort": "Join with a code",
+  "or": "or",
+  "thenInvite": "Then invite relatives from the family’s ⓘ menu.",
+  "stepJoinOrStart": "Join or start a family",
+  "stepClaim": "Claim your profile with “This is me”",
+  "stepWords": "Choose your relationship words",
+  "comingUp": "Coming up",
+  "next30": "next 30 days",
+  "loading": "Loading…",
+  "nothingSoon": "Nothing in the next 30 days. Birthdays show here once relatives have birth dates.",
+  "gettingStarted": "Getting started",
+  "xOfY": "{done} of {total}",
+  "@xOfY": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "gettingStartedHint": "Settings has relationship words; tap your card on a tree for “This is me”.",
+  "today": "Today",
+  "tomorrow": "Tomorrow",
+  "inDays": "{count, plural, =1{In 1 day} other{In {count} days}}",
+  "@inDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "yourRole": "Your role: {role}",
+  "@yourRole": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteRelative": "Invite a relative",
+  "editFamilyDetails": "Edit family details",
+  "familyDues": "Family dues",
+  "familyBookMenu": "Family book (printable PDF)",
+  "relationshipWordsMenu": "Relationship words (Yorùbá, Igbo, Hausa…)",
+  "gedcomMenu": "Import & export (GEDCOM)",
+  "familyDetails": "Family details",
+  "navTree": "Tree",
+  "navMemories": "Memories",
+  "navCalendar": "Calendar",
+  "navMap": "Map",
+  "tourTreeTitle": "Your family tree",
+  "tourTreeBody": "Pinch or scroll to zoom, and drag to move around. Parents sit above their children; ochre lines join couples.",
+  "tourYouTitle": "This is you",
+  "tourAnyoneTitle": "Tap anyone",
+  "tourYouBody": "Tap any card for that person’s details, photos, memories and health history. Ìran also tells you how you’re related.",
+  "tourAnyoneBody": "Tap a card to see their details. If you’re already on the tree, tap your own card and choose “This is me” to link your account.",
+  "tourSearchTitle": "Find anyone",
+  "tourSearchBody": "Search by name, maiden name or hometown (tone marks optional), and filter by generation, living or deceased, or your direct line.",
+  "tourControlsTitle": "Zoom, fit and print",
+  "tourControlsBody": "Fit the whole tree on screen, print it or save it as a PDF, and jump back to yourself.",
+  "tourNavTitle": "Memories, calendar and map",
+  "tourNavBody": "Old photos, videos and voice notes live in Memories. Birthdays and family events are in the Calendar. The Map shows how the family spread from its roots.",
+  "tourInfoTitle": "Family details",
+  "tourInfoBody": "The family’s story, inviting relatives, and importing or exporting the tree. Help & FAQs are in Settings whenever you need them.",
+  "tourCount": "{index} OF {total}",
+  "@tourCount": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "closeTour": "Close the tour",
+  "back": "Back",
+  "next": "Next",
+  "letsGo": "Let’s go",
+  "startYourTree": "Start your tree",
+  "startYourTreeBody": "Add anyone: yourself, a grandparent, or an ancestor who never had a phone. Relatives can claim their own profile when they join.",
+  "addFirstPerson": "Add the first person",
+  "askEditor": "Ask an editor to add people.",
+  "areYou": "Are you {name}?",
+  "@areYou": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "claimBody": "Your account will be linked to this profile. Your card will show “You”, and the app can tell you how you’re related to everyone. Each profile can be claimed by one account.",
+  "yesThisIsMe": "Yes, this is me",
+  "linkedAs": "Linked! You are {name} on this tree.",
+  "@linkedAs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "zoomOut": "Zoom out",
+  "zoomIn": "Zoom in",
+  "fitTree": "Fit tree",
+  "printPdf": "Print or save as PDF",
+  "me": "Me",
+  "searchHint": "Search name, maiden name, hometown…",
+  "clearSearch": "Clear search and filters",
+  "filters": "Filters",
+  "noOneMatchesHint": "No one matches. Try a first name, maiden name or hometown.",
+  "noMatches": "No matches",
+  "matchCursor": "{index} of {count, plural, =1{1 match} other{{count} matches}}",
+  "@matchCursor": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "xOfPeople": "{shown} of {total} people",
+  "@xOfPeople": {
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "previousMatch": "Previous match",
+  "nextMatch": "Next match",
+  "filterTree": "Filter the tree",
+  "reset": "Reset",
+  "status": "Status",
+  "everyone": "Everyone",
+  "living": "Living",
+  "deceased": "Deceased",
+  "gender": "Gender",
+  "all": "All",
+  "male": "Male",
+  "female": "Female",
+  "generation": "Generation",
+  "genEldest": "1st (eldest)",
+  "genN": "{n}th",
+  "@genN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "myLineOnly": "Only my direct line",
+  "myLineOnlySubtitle": "You, your parents, grandparents… and your children, grandchildren…",
+  "noOneMatches": "No one matches",
+  "showPeople": "{count, plural, =1{Show 1 person} other{Show {count} people}}",
+  "@showPeople": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lifeBorn": "{name} was born",
+  "@lifeBorn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "lifeMarried": "Married {name}",
+  "@lifeMarried": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "lifeChildBorn": "{gender, select, MALE{Son} FEMALE{Daughter} other{Child}} {name} was born",
+  "@lifeChildBorn": {
+    "placeholders": {
+      "gender": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "lifeGrandchildBorn": "{gender, select, MALE{Grandson} FEMALE{Granddaughter} other{Grandchild}} {name} was born",
+  "@lifeGrandchildBorn": {
+    "placeholders": {
+      "gender": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "lifeLostParent": "{gender, select, MALE{Father} FEMALE{Mother} other{Parent}} {name} passed away",
+  "@lifeLostParent": {
+    "placeholders": {
+      "gender": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "lifeLostSpouse": "{gender, select, MALE{Husband} FEMALE{Wife} other{Spouse}} {name} passed away",
+  "@lifeLostSpouse": {
+    "placeholders": {
+      "gender": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "lifeLostChild": "{gender, select, MALE{Son} FEMALE{Daughter} other{Child}} {name} passed away",
+  "@lifeLostChild": {
+    "placeholders": {
+      "gender": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "lifeDied": "{name} passed away",
+  "@lifeDied": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tabProfile": "Profile",
+  "tabLife": "Life",
+  "personsLife": "{name}’s life",
+  "@personsLife": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "lifeBuiltFrom": "Built from the family tree and the memories relatives have shared.",
+  "loadingMemories": "Loading memories…",
+  "lifeEmpty": "Nothing to show yet. Add a birth date, relatives or a memory to start their story.",
+  "recent50": "Showing the 50 most recent memories. See Memories for the rest.",
+  "voiceNote": "Voice note",
+  "sharedBy": "Shared by {name}",
+  "@sharedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "calledName": "Called “{name}”",
+  "@calledName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "close": "Close",
+  "thisIsMe": "This is me",
+  "edit": "Edit",
+  "inviteToClaim": "Invite to claim",
+  "addRelativeTooltip": "Add a relative",
+  "addRelative": "Add relative",
+  "addParent": "Add parent",
+  "addChild": "Add child",
+  "addSpouse": "Add spouse",
+  "addSibling": "Add sibling",
+  "fullPage": "Full page & life timeline",
+  "healthHistory": "Health history",
+  "healthMine": "Genotype, conditions, allergies. You choose who sees each one",
+  "healthTheirs": "What {name}’s family has shared with you",
+  "@healthTheirs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "oriki": "Oríkì",
+  "lifeStory": "Life story",
+  "contact": "Contact",
+  "tapToCall": "Tap to call",
+  "openInMaps": "Open in maps",
+  "memories": "Memories",
+  "youChip": "You",
+  "rememberedChip": "Remembered",
+  "dateUnknown": "Date unknown",
+  "factBorn": "Born",
+  "factDied": "Died",
+  "factPlaceOfBirth": "Place of birth",
+  "factHometown": "Hometown",
+  "factLivesIn": "Lives in",
+  "factLastLivedIn": "Last lived in",
+  "factOccupation": "Occupation",
+  "factEducation": "Education",
+  "noMemoriesYet": "No memories yet.",
+  "addMemory": "Add memory",
+  "generations": "Generations",
+  "wholeFamily": "Whole family",
+  "personal": "Personal",
+  "noMemoriesHere": "No memories here yet.",
+  "genShort": "Gen {n}",
+  "@genShort": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "playVideo": "Play video",
+  "voiceNoteN": "Voice note {n}",
+  "@voiceNoteN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "addedBy": "Added by {name}",
+  "@addedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chooseVideo": "Choose a video",
+  "recordVideo": "Record a video (up to 3 minutes)",
+  "voice": "Voice",
+  "uploadingItem": "Uploading {what} {index} of {total}…",
+  "@uploadingItem": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      },
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "uploadingVideoPct": "Uploading video {index} of {total}… {percent}%",
+  "@uploadingVideoPct": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "kindPhoto": "photo",
+  "kindVideo": "video",
+  "kindVoiceNote": "voice note",
+  "tagSomeone": "Tag at least one person for a personal memory.",
+  "save": "Save",
+  "people": "People",
+  "generationN": "Generation {n}",
+  "@generationN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "title": "Title",
+  "giveTitle": "Give it a title",
+  "theStory": "The story",
+  "place": "Place",
+  "date": "Date",
+  "mediaHeading": "Photos, videos and voice notes",
+  "photos": "Photos",
+  "video": "Video",
+  "uploaded": "Uploaded",
+  "mediaHint": "Tap a photo to change it, or a voice note to listen. Everything uploads when you tap Save.",
+  "whoAbout": "Who is this memory about?",
+  "whoIn": "Who is in it? (optional)",
+  "addEvent": "Add event",
+  "calendarEmpty": "Nothing here yet. Add birth dates and wedding dates on the tree, and they appear here automatically.",
+  "daysAgo": "{count, plural, =1{1 day ago} other{{count} days ago}}",
+  "@daysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nextWeek": "Next week",
+  "inWeeks": "{count, plural, =1{In 1 week} other{In {count} weeks}}",
+  "@inWeeks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mapTitle": "Your family on the map",
+  "mapLocating": "{count, plural, =1{Locating 1 place ({names}). Check back in a minute.} other{Locating {count} places ({names}). Check back in a minute.}}",
+  "@mapLocating": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "mapEmpty": "Add a hometown, place of birth and “Lives in” town to people’s profiles, and Ìran will draw how your family spread, from your roots to wherever everyone is now.",
+  "checkAgain": "Check again",
+  "howSpread": "How the {family} spread",
+  "@howSpread": {
+    "placeholders": {
+      "family": {
+        "type": "String"
+      }
+    }
+  },
+  "stop": "Stop",
+  "playGenerations": "Play the generations",
+  "allGenerations": "All generations",
+  "upToGeneration": "Up to generation {n}",
+  "@upToGeneration": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "familyRoots": "Family roots",
+  "bornHere": "Born here",
+  "livesHere": "Lives here",
+  "lastLivedHere": "Last lived here",
+  "moves": "Moves",
+  "noMoves": "No moves yet: everyone shown lives where the family is from.",
+  "nPeople": "{count, plural, =1{1 person} other{{count} people}}",
+  "@nPeople": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stillLocating": "Still locating: {names}. Pull back in a minute.",
+  "@stillLocating": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "couldntFind": "Couldn’t find: {names}. Check the spelling, or add the state or country.",
+  "@couldntFind": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "tributeTo": "A tribute to {name}",
+  "@tributeTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tributeHint": "A memory, a prayer, what they taught you…",
+  "post": "Post",
+  "rememberingName": "Remembering {name}",
+  "@rememberingName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "couldntLoadTributes": "Couldn’t load tributes: {error}",
+  "@couldntLoadTributes": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "firstCandle": "Be the first to light a candle for {name}.",
+  "@firstCandle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "candlesLit": "{candles, plural, =1{1 candle} other{{candles} candles}} lit by {lighters, plural, =1{1 relative} other{{lighters} relatives}}",
+  "@candlesLit": {
+    "placeholders": {
+      "candles": {
+        "type": "int"
+      },
+      "lighters": {
+        "type": "int"
+      }
+    }
+  },
+  "litToday": "You lit one today",
+  "lightCandle": "Light a candle",
+  "writeTribute": "Write a tribute",
+  "removeTribute": "Remove tribute",
+  "showAllTributes": "Show all {count} tributes",
+  "@showAllTributes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "newDues": "New dues",
+  "duesEmptyAdmin": "No dues yet. Start one for a reunion, a burial, school fees support or a family project: choose who’s expected to pay and record payments as they come in.",
+  "duesEmptyMember": "No dues yet. When a family admin starts one, you’ll see it here with your own status.",
+  "closed": "Closed",
+  "amountEach": "{amount} each",
+  "@amountEach": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "dueOn": "due {date}",
+  "@dueOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "collectedOf": "{collected} of {expected} · {paid} of {payers} paid",
+  "@collectedOf": {
+    "placeholders": {
+      "collected": {
+        "type": "String"
+      },
+      "expected": {
+        "type": "String"
+      },
+      "paid": {
+        "type": "int"
+      },
+      "payers": {
+        "type": "int"
+      }
+    }
+  },
+  "youPaid": "You’ve paid",
+  "paidStatus": "Paid",
+  "youPartPaid": "You’ve part-paid",
+  "partPaid": "Part paid",
+  "youOwe": "You owe",
+  "notPaid": "Not paid",
+  "deleteDuesQ": "Delete these dues?",
+  "deleteDuesBody": "This removes the dues and every payment recorded for them.",
+  "delete": "Delete",
+  "paymentFrom": "Payment from {name}",
+  "@paymentFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "amountIn": "Amount ({currency})",
+  "@amountIn": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "transfer": "Transfer",
+  "cash": "Cash",
+  "pos": "POS",
+  "other": "Other",
+  "paidOn": "Paid on {date}",
+  "@paidOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "noteOptional": "Note (optional)",
+  "noteHint": "e.g. bank reference",
+  "amountError": "Enter an amount like 20000 or 20,000.50",
+  "recordPayment": "Record payment",
+  "reopen": "Reopen",
+  "closeDues": "Close (no more payments)",
+  "adminsOnlySee": "Only the family’s admins see everyone’s payments. You see your own.",
+  "paidAmount": "Paid {amount}",
+  "@paidAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paidToGo": "{paid} paid · {left} to go",
+  "@paidToGo": {
+    "placeholders": {
+      "paid": {
+        "type": "String"
+      },
+      "left": {
+        "type": "String"
+      }
+    }
+  },
+  "deletePayment": "Delete payment",
+  "noPaymentsYet": "No payments yet",
+  "recordedBy": "recorded by {name}",
+  "@recordedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "youSuffix": "{name} (you)",
+  "@youSuffix": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "choosePayer": "Choose at least one person to pay",
+  "editDues": "Edit dues",
+  "whatFor": "What is it for? *",
+  "whatForHint": "e.g. December reunion levy",
+  "giveName": "Give it a name",
+  "detailsOptional": "Details (optional)",
+  "detailsHint": "Account to pay into, what it covers…",
+  "amountEachLabel": "Amount each *",
+  "amountShortError": "Enter an amount like 20,000",
+  "noDueDate": "No due date",
+  "dueDate": "Due {date}",
+  "@dueDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "everyoneSees": "Everyone can see who has paid",
+  "everyoneSeesOff": "Off: members only see their own status and the totals",
+  "whoPays": "Who pays ({count})",
+  "@whoPays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "livingAdults": "Living adults",
+  "none": "None",
+  "deceasedOne": "Deceased",
+  "startCollecting": "Start collecting",
+  "duesNoMoney": "Ìran keeps the record; money is paid the usual way (transfer, cash). Admins record each payment as it comes in.",
+  "chooseGallery": "Choose from gallery",
+  "takePhoto": "Take a photo",
+  "addParentsFirst": "Add {name}’s parents first, so the sibling can be linked to them.",
+  "@addParentsFirst": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "editName": "Edit {name}",
+  "@editName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "newParentOf": "New parent of {name}",
+  "@newParentOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "newChildOf": "New child of {name}",
+  "@newChildOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "newSpouseOf": "New spouse of {name}",
+  "@newSpouseOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "newSiblingOf": "New sibling of {name}",
+  "@newSiblingOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "addPhoto": "Add photo",
+  "changePhoto": "Change photo",
+  "remove": "Remove",
+  "uploadingPhoto": "Uploading photo…",
+  "photoPreview": "Preview. The photo is saved when you tap Save.",
+  "alsoChildOf": "Also a child of {name}",
+  "@alsoChildOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sectionName": "Name",
+  "firstName": "First name",
+  "middleName": "Middle name",
+  "surname": "Surname",
+  "maidenName": "Maiden name",
+  "maidenNameHint": "Surname before marriage",
+  "familyCallsThem": "What the family calls them",
+  "familyCallsThemHint": "e.g. Pa Adewale, Mama Abike",
+  "nameMeaning": "Meaning of the name",
+  "nameMeaningHint": "e.g. The crown has come home",
+  "notSet": "Not set",
+  "sectionLife": "Life",
+  "dateOfBirth": "Date of birth",
+  "livingSwitch": "Living",
+  "dateOfDeath": "Date of death (if known)",
+  "hometownField": "Hometown (where the family is from)",
+  "hometownHint": "e.g. Ogbomoso",
+  "livesInField": "Lives in (town or city)",
+  "lastLivedInField": "Last lived in (town or city)",
+  "educationHint": "e.g. B.Sc. Civil Engineering, University of Ibadan",
+  "orikiField": "Oríkì (praise poetry)",
+  "orikiHint": "The lines the family recites for them or their lineage, one per line",
+  "phoneNumber": "Phone number",
+  "phoneError": "Use digits, with the country code, e.g. +234…",
+  "currentAddress": "Current address",
+  "socialMedia": "Social media",
+  "addSocial": "Add a social profile",
+  "required": "Required",
+  "clear": "Clear",
+  "inviteName": "Invite {name}",
+  "@inviteName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "whatCanTheyDo": "What can they do?",
+  "helpViewer": "Can see the tree, memories and calendar",
+  "helpContributor": "Can also add memories and events",
+  "helpEditor": "Can also add and edit people",
+  "helpAdmin": "Can also invite and manage members",
+  "alreadyOnTree": "Are they already on the tree?",
+  "linkingHelp": "Linking means they join already connected to their profile",
+  "noNotSure": "No / not sure",
+  "yesTheyAre": "Yes, they are {name}",
+  "@yesTheyAre": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "createInviteCode": "Create invite code",
+  "shareThisCode": "Share this code",
+  "worksOnceExpires": "Works once · expires {date}",
+  "@worksOnceExpires": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "copyCode": "Copy code",
+  "copyMessage": "Copy message",
+  "pasteIt": "Paste it into WhatsApp, SMS or email.",
+  "codeCopied": "Code copied",
+  "messageCopied": "Message copied",
+  "inviteMessage": "Join the {family} on Ìran, our family tree app. Install Ìran, create an account, tap “+ Family” → “Join with an invite code” and enter: {code}",
+  "@inviteMessage": {
+    "placeholders": {
+      "family": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteMessageLinked": "Join the {family} on Ìran, our family tree app (your profile, {person}, is already on the tree). Install Ìran, create an account, tap “+ Family” → “Join with an invite code” and enter: {code}",
+  "@inviteMessageLinked": {
+    "placeholders": {
+      "family": {
+        "type": "String"
+      },
+      "person": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "newFamily": "New family",
+  "create": "Create",
+  "addLogo": "Add family logo or crest",
+  "changeLogo": "Change logo",
+  "removeLogo": "Remove logo",
+  "logoLater": "You can add a logo after creating the family.",
+  "uploadingLogo": "Uploading logo…",
+  "logoPreview": "Preview. The logo is saved when you tap Save.",
+  "familyName": "Family name *",
+  "familyNameHint": "e.g. Ogunleye family",
+  "giveFamilyName": "Give the family a name",
+  "origin": "Origin",
+  "originHint": "e.g. Ogbomoso, Oyo State",
+  "motto": "Family motto or oríkì line",
+  "aboutFamily": "About the family",
+  "aboutFamilyHint": "A clan, a lineage, or one household: who you are and where you come from",
+  "reminderSettings": "Reminder settings",
+  "inboxEmpty": "No notifications yet. Birthday, anniversary and event reminders will appear here.",
+  "couldntRecord": "Couldn’t start recording: {error}",
+  "@couldntRecord": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "nothingRecorded": "Nothing was recorded. Try again.",
+  "recordHelp": "Record a story, a greeting or a song, up to 5 minutes. Hold the phone close to the speaker.",
+  "recordingLeft": "Recording… {time} left",
+  "@recordingLeft": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "startRecording": "Start recording",
+  "recordAgain": "Record again",
+  "useIt": "Use it",
+  "savedForFamily": "Saved for the whole family",
+  "saveOrUndo": "Save or undo your changes first",
+  "wordsIntroEdit": "These are Ìran’s starting words. If your family says it differently, change it here: everyone in the {family} family will see your words. Clear a box to go back to the default.",
+  "@wordsIntroEdit": {
+    "placeholders": {
+      "family": {
+        "type": "String"
+      }
+    }
+  },
+  "wordsIntroView": "The words the {family} family uses. Admins can change them.",
+  "@wordsIntroView": {
+    "placeholders": {
+      "family": {
+        "type": "String"
+      }
+    }
+  },
+  "wordsDraft": "The Yorùbá, Igbo, Hausa and Arabic defaults are a first draft. Please correct anything that doesn’t sound right.",
+  "defaultTerm": "Default: {term}",
+  "@defaultTerm": {
+    "placeholders": {
+      "term": {
+        "type": "String"
+      }
+    }
+  },
+  "kinshipSheetIntro": "How Ìran names your relatives. Yorùbá, Hausa and Arabic go further than English: elder or younger, and father’s or mother’s side.",
+  "evReunion": "Reunion",
+  "evWedding": "Wedding",
+  "evNaming": "Naming ceremony",
+  "evFuneral": "Funeral / remembrance",
+  "evBirthday": "Birthday party",
+  "evMeeting": "Family meeting",
+  "deleteEventQ": "Delete this event?",
+  "deleteEventBody": "“{title}” and everyone’s RSVPs will be removed.",
+  "@deleteEventBody": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "event": "Event",
+  "localTime": "Shown in your local time",
+  "areYouComing": "Are you coming?",
+  "going": "Going",
+  "maybe": "Maybe",
+  "cantGo": "Can’t go",
+  "bringingOthers": "Bringing others (spouse, children…)",
+  "fewer": "Fewer",
+  "more": "More",
+  "update": "Update",
+  "rsvpCounts": "{going} going · {maybe} maybe · {no} can’t go",
+  "@rsvpCounts": {
+    "placeholders": {
+      "going": {
+        "type": "int"
+      },
+      "maybe": {
+        "type": "int"
+      },
+      "no": {
+        "type": "int"
+      }
+    }
+  },
+  "newEvent": "New event",
+  "editEvent": "Edit event",
+  "titleRequired": "Title *",
+  "eventTitleHint": "e.g. End-of-year reunion",
+  "giveEventTitle": "Give the event a title",
+  "type": "Type",
+  "allDay": "All day",
+  "starts": "Starts",
+  "endsOptional": "Ends (optional)",
+  "timesNote": "Times are in your time zone; relatives abroad see them in theirs.",
+  "location": "Location",
+  "locationHint": "e.g. Family house, Ogbomoso",
+  "details": "Details",
+  "offlineBanner": "You’re offline. Showing what you saw last.",
+  "dataSection": "Data",
+  "dataSaver": "Data saver",
+  "dataSaverSubtitle": "Smaller photos, for prepaid data and slow networks",
+  "calEvents": "Events",
+  "calBirthdays": "Birthdays",
+  "calAnniversaries": "Anniversaries",
+  "calRemembrance": "Remembrance",
+  "nGoing": "{count} going",
+  "@nGoing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
+}
