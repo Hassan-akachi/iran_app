@@ -206,10 +206,7 @@ Strings live in `lib/l10n/app_en.arb` (the template), `app_fr.arb` and `app_ar.a
 - **Dates** use `intl` with the app's language (`Intl.defaultLocale` is kept in step in `MaterialApp.builder`).
 - To add a language: copy `app_en.arb` to `app_xx.arb`, translate the values, and add it to `appLanguages` in `lib/l10n/l10n.dart`. `build/untranslated.json` lists anything missing.
 
-## Roadmap
 
-- [ ] Translate the remaining screens (health history, GEDCOM, print options), help articles and the printed book
-- [ ] Calendar titles from the server ("Tolu turns 36") still come in English: send structured fields and word them in the app
 
 ---
 
