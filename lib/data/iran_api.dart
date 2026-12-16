@@ -135,8 +135,10 @@ class IranApi {
 
   // ---------- uploads ----------
 
-  Future<UploadSignature> uploadSignature(String familyId) =>
-      _call(() async => UploadSignature.fromJson(_map(await _dio.post('/families/$familyId/uploads/signature'))));
+  /// [protect] for memory photos, videos and voice notes; profile photos and logos stay public.
+  Future<UploadSignature> uploadSignature(String familyId, {bool protect = false}) =>
+      _call(() async => UploadSignature.fromJson(_map(await _dio.post('/families/$familyId/uploads/signature',
+          queryParameters: protect ? {'protected': true} : null))));
 
   Future<FamilyGraphData> graph(String familyId) =>
       _call(() async => FamilyGraphData.fromJson(_map(await _dio.get('/families/$familyId/graph'))));

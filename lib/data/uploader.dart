@@ -85,19 +85,23 @@ class Uploader {
   /// Uploads one picked image and returns its Cloudinary public_id.
   Future<String> upload(String familyId, PickedImage image) => uploadBytes(familyId, image.bytes, image.name);
 
-  /// Uploads a photo, video or voice note and returns its Cloudinary public_id.
+  /// Uploads a memory photo, video or voice note as a protected file and returns its public_id.
+  /// Readers later get short-lived links from the API, never the file's address.
   Future<String> uploadMedia(String familyId, PickedMedia media, {void Function(double)? onProgress}) =>
-      uploadBytes(familyId, media.bytes, media.name, onProgress: onProgress);
+      uploadBytes(familyId, media.bytes, media.name, onProgress: onProgress, protect: true);
 
   /// The signature is for Cloudinary's "auto" endpoint, so the same call takes images, video and audio.
-  Future<String> uploadBytes(String familyId, Uint8List bytes, String name, {void Function(double)? onProgress}) async {
-    final sig = await _api.uploadSignature(familyId);
+  Future<String> uploadBytes(String familyId, Uint8List bytes, String name,
+      {void Function(double)? onProgress, bool protect = false}) async {
+    final sig = await _api.uploadSignature(familyId, protect: protect);
     final form = FormData.fromMap({
       'file': MultipartFile.fromBytes(bytes, filename: name),
       'api_key': sig.apiKey,
       'timestamp': sig.timestamp.toString(),
       'folder': sig.folder,
       'signature': sig.signature,
+      // Signed by our server together with the rest, so it can't be dropped on the way.
+      if (sig.type != null) 'type': sig.type!,
     });
     try {
       final res = await _cloudinary.post(

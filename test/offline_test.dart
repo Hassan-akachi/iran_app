@@ -32,4 +32,10 @@ void main() {
     expect(DataSaver.lite(url, width: 120, saver: false), contains('/upload/f_auto,q_auto,w_300/'));
     expect(DataSaver.lite('https://example.com/a.jpg', width: 44, saver: true), 'https://example.com/a.jpg');
   });
+
+  test('data saver passes the size to protected media links', () {
+    const link = 'https://api.example/api/v1/media/abc/thumb?e=1700000000&s=sig';
+    expect(DataSaver.lite(link, width: 44, saver: true), '$link&w=100&eco=1');
+    expect(DataSaver.lite(link, width: 96, saver: false), '$link&w=200');
+  });
 }

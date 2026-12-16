@@ -198,7 +198,7 @@ class _AddMemoryScreenState extends ConsumerState<AddMemoryScreen> {
           if (_date != null) 'memoryDate': _date!.toIso8601String().substring(0, 10),
           'personIds': _people.toList(),
           'media': [
-            for (var i = 0; i < photoIds.length; i++) {'publicId': photoIds[i], 'kind': _photos[i].media.apiKind},
+            for (var i = 0; i < photoIds.length; i++) {'publicId': photoIds[i], 'kind': _photos[i].media.apiKind, 'delivery': 'authenticated'},
           ],
           ..._audience.toJson(),
         },

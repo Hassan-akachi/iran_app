@@ -88,7 +88,7 @@ const _faqs = <_Faq>[
       'Before you save, Ìran lists the names in the group. You can change it later with “Who can see this” on the memory. Family admins can’t see a memory that wasn’t shared with them. '
       'Tagging people is separate: it says who the memory is about and where it shows up (their pages and timelines), but it doesn’t share it with them. '
       'Contributors and above can add memories; you can edit or delete your own, and Editors can edit or delete anyone’s they can see. Only you can change who sees what you added. '
-      'Photos and videos are stored at long, unguessable web addresses, so anyone a member forwards a direct link to could still open that one file. Protecting those links is the next step.'),
+      'Photos, videos and voice notes are protected too: Ìran only hands out links to people who may see the memory, and each link stops working after about an hour, so a forwarded link soon goes dead.'),
   _Faq('Your tree', 'Can Ìran handle several wives, divorce, remarriage or adoption?',
       'Yes. Add each wife or husband with “Add spouse”; they appear side by side in marriage order, each with her own children under her. '
       'To record a divorce, separation or a partner’s death, tap the pencil next to the spouse on someone’s card and set “This marriage has ended”. Ended marriages are drawn dashed. '

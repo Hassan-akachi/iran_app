@@ -24,6 +24,11 @@ class DataSaver {
 
   /// Pure version, unit tested.
   static String lite(String url, {required double width, required bool saver}) {
+    // Memory files come as our own signed links (/api/v1/media/...): the API passes the size on.
+    if (url.contains('/api/v1/media/')) {
+      final px = ((width * (saver ? 1 : 2)) / 100).ceil() * 100;
+      return '$url${url.contains('?') ? '&' : '?'}w=$px${saver ? '&eco=1' : ''}';
+    }
     const marker = '/upload/';
     if (!url.contains('res.cloudinary.com') || !url.contains(marker)) return url;
     // 2× for sharp screens normally; 1× in data saver. Rounded up to 100 px so caches are shared.

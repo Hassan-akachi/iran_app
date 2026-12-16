@@ -598,6 +598,7 @@ class UploadSignature {
     required this.timestamp,
     required this.folder,
     required this.signature,
+    this.type,
   });
 
   final String uploadUrl;
@@ -606,12 +607,16 @@ class UploadSignature {
   final String folder;
   final String signature;
 
+  /// "authenticated" for memory files: Cloudinary then serves them only at signed addresses.
+  final String? type;
+
   factory UploadSignature.fromJson(Map<String, dynamic> j) => UploadSignature(
         uploadUrl: j['uploadUrl'] as String,
         apiKey: j['apiKey'] as String,
         timestamp: (j['timestamp'] as num).toInt(),
         folder: j['folder'] as String,
         signature: j['signature'] as String,
+        type: j['type'] as String?,
       );
 }
 
