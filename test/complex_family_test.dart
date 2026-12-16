@@ -43,22 +43,31 @@ void main() {
   double x(String id) => layout.center(id).dx;
   double y(String id) => layout.positions[id]!.dy;
 
-  group('several wives', () {
-    test('every wife is on Pa\'s row, in marriage order', () {
+  group('several wives (crown mode)', () {
+    test('Pa sits alone on the top row, centred over his wives, who are on the next row in marriage order', () {
+      final rowOf = layout.positions.values.map((o) => o.dy).toSet().toList()..sort();
+      expect(y('pa'), rowOf.first);
+      expect(layout.positions.entries.where((e) => e.value.dy == y('pa')).map((e) => e.key), ['pa']);
       for (final w in ['abike', 'iyabode', 'ajoke']) {
-        expect(y(w), y('pa'));
+        expect(y(w), rowOf[1]);
       }
-      expect(x('pa') < x('abike'), isTrue);
       expect(x('abike') < x('iyabode'), isTrue);
       expect(x('iyabode') < x('ajoke'), isTrue);
+      final left = layout.positions.values.map((o) => o.dx).reduce((a, b) => a < b ? a : b);
+      final right = layout.positions.values.map((o) => o.dx + TreeLayout.cardWidth).reduce((a, b) => a > b ? a : b);
+      expect((x('pa') - (left + right) / 2).abs() < 1, isTrue);
       expect(g.marriageOrder('pa', 'iyabode'), 2);
       expect(g.marriageOrder('abike', 'pa'), isNull); // she had one husband
+      expect(layout.founders, {'pa'});
     });
 
-    test('each wife\'s children sit under her, not mixed with the others\'', () {
+    test('each wife\'s children sit under her, on the row below the wives', () {
       double mid(List<String> ids) => ids.map(x).reduce((a, b) => a + b) / ids.length;
       expect((mid(['deola', 'deji']) - x('ajoke')).abs() < TreeLayout.cardWidth, isTrue);
       expect((x('bukola') - x('iyabode')).abs() < TreeLayout.cardWidth, isTrue);
+      expect(y('segun'), y('bukola'));
+      expect(y('segun') > y('abike'), isTrue);
+      expect(y('dayo') > y('femi'), isTrue); // grandchildren on the row after
       // Abike's children are all left of Iyabode's daughter, who is left of Ajoke's.
       expect(x('femi') < x('bukola'), isTrue);
       expect(x('bukola') < x('deola'), isTrue);
@@ -66,7 +75,7 @@ void main() {
 
     test('a divorced wife\'s second husband sits beside her, with their son under him', () {
       expect(y('ganiyu'), y('iyabode'));
-      expect((x('ganiyu') - x('iyabode')).abs(), TreeLayout.cardWidth + TreeLayout.siblingGap);
+      expect((x('ganiyu') - x('iyabode')).abs(), TreeLayout.cardWidth + TreeLayout.branchGap);
       expect((x('wasiu') - x('ganiyu')).abs() < TreeLayout.cardWidth, isTrue);
     });
 
@@ -81,14 +90,38 @@ void main() {
       }
     });
 
-    test('marriage lines: one per marriage, the divorce dashed, lanes above the row', () {
+    test('Pa reaches each wife by his own lane, ending on a "1st / 2nd / 3rd marriage" pill', () {
       expect(layout.marriages.length, 5);
-      expect(layout.marriages.where((m) => m.dashed).length, 1);
-      final lanes = layout.marriages.where((m) => m.points.length == 4).toList();
-      expect(lanes.length, 2); // Pa → Iyabode and Pa → Ajoke pass over the cards in between
-      for (final lane in lanes) {
-        expect(lane.points[1].dy < y('pa'), isTrue);
+      expect(layout.marriages.where((m) => m.dashed).length, 1); // the divorce
+      final paBottom = y('pa') + TreeLayout.cardHeight;
+      final crown = layout.marriages.where((m) => m.points.first.dy == paBottom).toList();
+      expect(crown.length, 3);
+      for (final lane in crown) {
+        expect(lane.points[1].dy > paBottom, isTrue); // runs below his card
+        expect(lane.points.last.dy < y('abike'), isTrue); // stops above her card, on the pill
       }
+      expect(layout.pills.map((p) => p.order).toList()..sort(), [1, 2, 3]);
+      expect(layout.pills.where((p) => p.dashed).length, 1);
+      // Lanes on one side are nested: the farther the wife, the higher the lane and the wider the start.
+      final left = crown.where((l) => l.points.last.dx < x('pa')).toList()
+        ..sort((a, b) => a.points.last.dx.compareTo(b.points.last.dx));
+      for (var i = 1; i < left.length; i++) {
+        expect(left[i].points[1].dy > left[i - 1].points[1].dy, isTrue);
+        expect(left[i].points.first.dx > left[i - 1].points.first.dx, isTrue);
+      }
+    });
+
+    test('marriage colours follow the order of the marriage', () {
+      expect(TreeLayout.marriageColorOrder(g, 'pa', 'abike'), 1);
+      expect(TreeLayout.marriageColorOrder(g, 'iyabode', 'pa'), 2);
+      expect(TreeLayout.marriageColorOrder(g, 'ajoke', 'pa'), 3);
+      expect(TreeLayout.marriageColorOrder(g, 'ganiyu', 'iyabode'), 2); // her 2nd marriage
+      expect(TreeLayout.marriageColorOrder(g, 'femi', 'ngozi'), 0); // an only marriage: gold
+    });
+
+    test('children come down from their mother, not from Pa\'s card', () {
+      final fromPa = layout.connectors.where((l) => l.points.first.dy == y('pa') + TreeLayout.cardHeight);
+      expect(fromPa, isEmpty);
     });
   });
 
