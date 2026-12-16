@@ -544,7 +544,8 @@ class _TreeCanvasState extends ConsumerState<_TreeCanvas> {
           if (frame)
             const PositionedDirectional(start: 16, top: 16, child: TreeLegend())
           else
-            const PositionedDirectional(end: 12, bottom: 16, child: TreeLegend(foldable: true)),
+            // Above the zoom bar, which spans most of a phone's width.
+            const PositionedDirectional(end: 12, bottom: 76, child: TreeLegend(foldable: true)),
           if (!frame)
             Positioned(
               left: 12,
@@ -590,8 +591,11 @@ class _TreeCanvasState extends ConsumerState<_TreeCanvas> {
 
       // Wide screens: the top bar over the canvas; the search box floats over the bar so its
       // suggestions can drop down over the tree.
-      final searchLeft = _TreeTopBar.searchStart;
-      final searchWidth = (constraints.maxWidth - searchLeft - _TreeTopBar.endWidth).clamp(260.0, 680.0);
+      // Title gets up to 300 px, the search box the rest (up to 680), the buttons [endWidth].
+      final room = constraints.maxWidth - 28 - 52 - 16 - 16 - 16 - _TreeTopBar.endWidth;
+      final titleWidth = (room * 0.38).clamp(160.0, 300.0);
+      final searchLeft = 28 + 52 + 16 + titleWidth + 16;
+      final searchWidth = (room - titleWidth).clamp(220.0, 680.0);
       final area = !frame
           ? canvas
           : Stack(children: [
@@ -607,6 +611,7 @@ class _TreeCanvasState extends ConsumerState<_TreeCanvas> {
                   scope: _scope,
                   onScope: _openScope,
                   onShowDetails: widget.onShowDetails,
+                  titleWidth: titleWidth,
                   searchWidth: searchWidth,
                 ),
               ),
@@ -777,8 +782,11 @@ class _TreeTopBar extends ConsumerWidget {
     required this.scope,
     required this.onScope,
     required this.onShowDetails,
+    required this.titleWidth,
     required this.searchWidth,
   });
+
+  final double titleWidth;
 
   final MyFamily family;
   final FamilyGraphData graph;
@@ -787,11 +795,14 @@ class _TreeTopBar extends ConsumerWidget {
   final VoidCallback? onShowDetails;
   final double searchWidth;
 
-  /// Where the search box starts: 28 padding + 52 logo + 16 + 300 title + 16.
-  static const searchStart = 412.0;
-
   /// Room kept on the right for the scope, language, ⓘ and avatar buttons.
-  static const endWidth = 470.0;
+  static const endWidth = 330.0;
+
+  /// "Ogunleye family" → "Ogunleye", so the title doesn't read "Ogunleye family family tree".
+  static String shortName(String name) {
+    final cut = name.replaceFirst(RegExp(r'\s+(family|famille|عائلة)$', caseSensitive: false), '').trim();
+    return cut.isEmpty ? name : cut;
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -823,9 +834,9 @@ class _TreeTopBar extends ConsumerWidget {
         ),
         const SizedBox(width: 16),
         SizedBox(
-          width: 300,
+          width: titleWidth,
           child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(context.l10n.familyTreeTitle(family.name),
+            Text(context.l10n.familyTreeTitle(shortName(family.name)),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w700)),
@@ -837,17 +848,15 @@ class _TreeTopBar extends ConsumerWidget {
         const SizedBox(width: 16),
         SizedBox(width: searchWidth), // the search box is drawn over this space
         const Spacer(),
-        Tooltip(
-          message: context.l10n.scopeButton,
-          child: OutlinedButton.icon(
+        Badge(
+          isLabelVisible: !scope.isEveryone,
+          smallSize: 9,
+          backgroundColor: TreeColors.gold,
+          child: IconButton.outlined(
+            tooltip: '${context.l10n.scopeButton}: ${ScopePicker.describe(context, graph, scope, me: family.myPersonId)}',
             onPressed: onScope,
-            icon: const Icon(Icons.filter_center_focus, size: 18),
-            label: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 150),
-              child: Text(ScopePicker.describe(context, graph, scope, me: family.myPersonId),
-                  overflow: TextOverflow.ellipsis),
-            ),
-            style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48), side: BorderSide(color: outline)),
+            style: IconButton.styleFrom(minimumSize: const Size(48, 48), side: BorderSide(color: outline)),
+            icon: const Icon(Icons.filter_center_focus),
           ),
         ),
         const SizedBox(width: 8),
