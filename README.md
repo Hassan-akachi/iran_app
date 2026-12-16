@@ -1,10 +1,43 @@
 # Ìran: family tree, memories and heritage
 
-**Ìran** (Yorùbá: *lineage, generation*) is a family app for Android, iOS and the web, built with Flutter. A family builds a zoomable tree together, relatives claim their own profiles, and memories, health history, birthdays and migration journeys hang off the people they belong to. Relationships are named in the family's own language: Yorùbá, Igbo, Hausa, French, Arabic or English.
+<p align="center"><img src="assets/icon/icon.png" width="96" alt="Ìran logo"></p>
+
+**Ìran** (Yorùbá: *lineage, generation*) helps a family build its tree together and keep what usually gets lost: who came from where, the stories behind the names, old photos and voice notes, birthdays and remembrance days. It runs on Android, iOS and the web, built with Flutter on a Spring Boot API.
+
+It started with a school assignment: my nephew was asked to draw his family tree and write his family's story, and most of the answers lived in a few elders' memories. Ìran is my attempt to give those answers a home that the whole family can add to.
+
+**Try it:** [web app](https://iran-5528a.web.app) · [Android APK](https://drive.google.com/file/d/1N9QNhfidBXuv8vXS5zj4bGv6V19FBRse/view?usp=drive_link) · [60-second demo](https://drive.google.com/file/d/1qTV96-oz1rje0RAaO-vYhIKKT13AsuTb/view?usp=drive_link). Use the demo family on the sign-in screen to look around.
+
+<table>
+<tr>
+<td><img src="docs/screenshots/02-family-tree.png" alt="Family tree with a person's details"></td>
+<td><img src="docs/screenshots/03-life-timeline.png" alt="A person's life timeline"></td>
+</tr>
+<tr>
+<td align="center">The family tree: tap anyone for their story, relatives and memories</td>
+<td align="center">A life timeline, built from the tree and shared memories</td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/08-migration-map.png" alt="Migration map"></td>
+<td><img src="docs/screenshots/06-calendar.png" alt="Family calendar"></td>
+</tr>
+<tr>
+<td align="center">How the family spread, from hometown to where everyone lives now</td>
+<td align="center">Birthdays, anniversaries, remembrance days and family events</td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/05-memories.png" alt="Memories by generation"></td>
+<td><img src="docs/screenshots/04-health-privacy.png" alt="Family health history"></td>
+</tr>
+<tr>
+<td align="center">Memories with photos, video and voice notes, grouped by generation</td>
+<td align="center">Health history, with privacy chosen for each record</td>
+</tr>
+</table>
+
+More screenshots: [`docs/screenshots`](docs/screenshots).
 
 This repository is the Flutter app. The API is a separate Spring Boot project (`iran-backend`), live at `https://iran-9y74.onrender.com`.
-
-> **Technical guide:** architecture, design decisions and interview notes are in *Ìran App: Technical Guide (Flutter)*: https://claude.ai/artifact/BYMioSYzoxbzbGyJREBFEo
 
 ---
 

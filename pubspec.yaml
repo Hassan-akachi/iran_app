@@ -1,7 +1,7 @@
 name: iran_app
 description: "Ìran: family tree, lineage, memories and health history."
 publish_to: none
-version: 0.18.2+23
+version: 0.18.3+24
 
 environment:
   sdk: ^3.5.0
