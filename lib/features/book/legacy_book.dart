@@ -21,12 +21,21 @@ import 'book_plan.dart';
 
 /// Opens the family book: pick options, then the book is put together on the phone.
 Future<void> showFamilyBook(BuildContext context, MyFamily family) async {
-  final me = ProviderScope.containerOf(context, listen: false).read(authProvider).valueOrNull;
+  final container = ProviderScope.containerOf(context, listen: false);
+  final me = container.read(authProvider).valueOrNull;
+  // The sheet needs the tree to offer "Whose household?", branches and generations.
+  FamilyGraphData? graph;
+  try {
+    graph = await container.read(graphProvider(family.id).future);
+  } catch (_) {
+    graph = null; // the sheet still offers "Entire family"
+  }
+  if (!context.mounted) return;
   final options = await showModalBottomSheet<BookOptions>(
     context: context,
     showDragHandle: true,
     isScrollControlled: true,
-    builder: (_) => _BookSheet(compiledBy: me?.displayName),
+    builder: (_) => _BookSheet(compiledBy: me?.displayName, graph: graph, myPersonId: family.myPersonId),
   );
   if (options == null || !context.mounted) return;
   await Navigator.of(context).push(MaterialPageRoute(builder: (_) => FamilyBookScreen(family: family, options: options)));
@@ -113,15 +122,106 @@ class _FamilyBookScreenState extends ConsumerState<FamilyBookScreen> {
 }
 
 class _BookSheet extends StatefulWidget {
-  const _BookSheet({this.compiledBy});
+  const _BookSheet({this.compiledBy, this.graph, this.myPersonId});
   final String? compiledBy;
+  final FamilyGraphData? graph;
+  final String? myPersonId;
 
   @override
   State<_BookSheet> createState() => _BookSheetState();
 }
 
 class _BookSheetState extends State<_BookSheet> {
+  BookAudience _audience = BookAudience.family;
+  late String? _anchor = widget.myPersonId;
+  final Set<String> _people = {};
+  final Set<int> _generations = {};
+  String? _branch;
   BookScope _scope = BookScope.ancestors;
+
+  /// Why "Make the book" can't go ahead yet, or null.
+  String? get _problem => switch (_audience) {
+        BookAudience.nuclear || BookAudience.extended when _anchor == null => 'Choose whose household the book is for.',
+        BookAudience.people when _people.isEmpty => 'Choose at least one person the book is for.',
+        BookAudience.custom when _people.isEmpty && _generations.isEmpty && _branch == null =>
+          'Choose a generation, a branch or some people.',
+        _ => null,
+      };
+
+  Widget _audienceSection(BuildContext context) {
+    final g = widget.graph;
+    final people = g?.people ?? const <Person>[];
+    final muted = Theme.of(context).textTheme.bodySmall;
+    Widget peopleChips() => Wrap(spacing: 6, runSpacing: 6, children: [
+          for (final p in people)
+            FilterChip(
+              label: Text(p.displayName),
+              selected: _people.contains(p.id),
+              onSelected: (on) => setState(() => on ? _people.add(p.id) : _people.remove(p.id)),
+            ),
+        ]);
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      const Text('Who is this book for?', style: TextStyle(fontWeight: FontWeight.w600)),
+      const SizedBox(height: 8),
+      Wrap(spacing: 6, runSpacing: 6, children: [
+        for (final a in BookAudience.values)
+          if (a == BookAudience.family || g != null)
+            ChoiceChip(
+              label: Text(a.label),
+              selected: _audience == a,
+              onSelected: (_) => setState(() {
+                _audience = a;
+                // A household or a custom book is usually about living people too.
+                if (a != BookAudience.family && a != BookAudience.people) _scope = BookScope.everyone;
+              }),
+            ),
+      ]),
+      const SizedBox(height: 6),
+      Text(_audience.explain, style: muted),
+      if (_audience.hasAnchor) ...[
+        const SizedBox(height: 8),
+        DropdownButtonFormField<String>(
+          initialValue: _anchor,
+          decoration: const InputDecoration(labelText: 'Whose household?'),
+          items: [
+            for (final p in people)
+              DropdownMenuItem(value: p.id, child: Text(p.id == widget.myPersonId ? 'Me (${p.displayName})' : p.displayName)),
+          ],
+          onChanged: (v) => setState(() => _anchor = v),
+        ),
+      ],
+      if (_audience == BookAudience.people) ...[const SizedBox(height: 8), peopleChips()],
+      if (_audience == BookAudience.custom && g != null) ...[
+        const SizedBox(height: 8),
+        Text('Generations', style: muted),
+        Wrap(spacing: 6, runSpacing: 6, children: [
+          for (var n = 1; n <= g.generations; n++)
+            FilterChip(
+              label: Text('${ordinal(n)} generation'),
+              selected: _generations.contains(n),
+              onSelected: (on) => setState(() => on ? _generations.add(n) : _generations.remove(n)),
+            ),
+        ]),
+        const SizedBox(height: 8),
+        DropdownButtonFormField<String?>(
+          initialValue: _branch,
+          decoration: const InputDecoration(labelText: 'A branch: someone and all their descendants'),
+          items: [
+            const DropdownMenuItem<String?>(value: null, child: Text('No branch')),
+            for (final p in people) DropdownMenuItem<String?>(value: p.id, child: Text(p.displayName)),
+          ],
+          onChanged: (v) => setState(() => _branch = v),
+        ),
+        const SizedBox(height: 8),
+        Text('People', style: muted),
+        peopleChips(),
+      ],
+      const SizedBox(height: 6),
+      Text('Private memories go in only if everyone the book is for may already see them. '
+          'Phone numbers, addresses and health records are never in the book.', style: muted),
+      const SizedBox(height: 12),
+    ]);
+  }
   bool _a5 = false;
   bool _photos = true;
   bool _hideLiving = true;
@@ -152,6 +252,7 @@ class _BookSheetState extends State<_BookSheet> {
                   'with their life and memories, and where the family has lived.',
                   style: TextStyle(color: Colors.grey)),
               const SizedBox(height: 16),
+              _audienceSection(context),
               const Text('Chapters for', style: TextStyle(fontWeight: FontWeight.w600)),
               RadioGroup<BookScope>(
                 groupValue: _scope,
@@ -211,14 +312,26 @@ class _BookSheetState extends State<_BookSheet> {
               ),
               const SizedBox(height: 8),
               FilledButton.icon(
-                onPressed: () => Navigator.of(context).pop(BookOptions(
-                  scope: _scope,
-                  a5: _a5,
-                  includePhotos: _photos,
-                  hideLivingDates: _hideLiving,
-                  dedication: clean(_dedication.text),
-                  compiledBy: clean(_compiledBy.text),
-                )),
+                onPressed: () {
+                  final problem = _problem;
+                  if (problem != null) {
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(problem)));
+                    return;
+                  }
+                  Navigator.of(context).pop(BookOptions(
+                    audience: _audience,
+                    anchorPersonId: _anchor,
+                    chosenPeople: {..._people},
+                    chosenGenerations: {..._generations},
+                    branchOf: _branch,
+                    scope: _scope,
+                    a5: _a5,
+                    includePhotos: _photos,
+                    hideLivingDates: _hideLiving,
+                    dedication: clean(_dedication.text),
+                    compiledBy: clean(_compiledBy.text),
+                  ));
+                },
                 icon: const Icon(Icons.menu_book_outlined),
                 label: const Text('Make the book'),
                 style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
@@ -268,7 +381,17 @@ const _imageLimit = 80;
 
 Future<BookData> loadBookData(IranApi api, MyFamily family, BookOptions options,
     {required void Function(String) onStep}) async {
-  final graph = await api.graph(family.id);
+  final fullGraph = await api.graph(family.id);
+
+  // A household book: ask the server who the household is (the same rule it enforces).
+  var group = <String>{};
+  if (options.audience.hasAnchor) {
+    final preview = await api.audiencePreview(family.id, options.audience.api, anchorPersonId: options.anchorPersonId);
+    group = {for (final m in preview.members) m.personId};
+  }
+  final readers = bookReaders(options, group: group);
+  final only = bookPeople(fullGraph, options, group: group);
+  final graph = only == null ? fullGraph : onlyPeople(fullGraph, only);
 
   onStep('Collecting memories…');
   final memories = <Memory>[];
@@ -279,12 +402,34 @@ Future<BookData> loadBookData(IranApi api, MyFamily family, BookOptions options,
     cursor = page.nextCursor;
   } while (cursor != null && memories.length < _memoryLimit);
 
-  onStep('Finding where everyone has lived…');
+  // Keep only memories every reader may see. Household memories need their household's
+  // members: one request per household used (usually only a few).
+  final groups = <String, Set<String>>{};
+  if (readers != null) {
+    for (final m in memories) {
+      if ((m.audience != 'NUCLEAR' && m.audience != 'EXTENDED') || m.audienceAnchorId == null) continue;
+      final key = groupKey(m.audience, m.audienceAnchorId);
+      if (groups.containsKey(key)) continue;
+      try {
+        final p = await api.audiencePreview(family.id, m.audience, anchorPersonId: m.audienceAnchorId);
+        groups[key] = {for (final x in p.members) x.personId};
+      } catch (_) {
+        groups[key] = const {}; // unknown household: leave its memories out
+      }
+    }
+  }
+  memories.retainWhere((m) => memoryFitsReaders(m, readers, groups));
+
+  // The map page covers the whole family's journeys, so a book about part of the family
+  // leaves it out rather than show other people's moves.
   FamilyMap? map;
-  try {
-    map = await api.familyMap(family.id);
-  } catch (_) {
-    map = null; // the book still works without the map page
+  if (only == null) {
+    onStep('Finding where everyone has lived…');
+    try {
+      map = await api.familyMap(family.id);
+    } catch (_) {
+      map = null; // the book still works without the map page
+    }
   }
 
   final plan = BookPlan.build(graph, memories, options);

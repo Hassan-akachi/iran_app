@@ -15,9 +15,34 @@ enum BookScope {
   final String explain;
 }
 
+/// Who the book is for. The book is made on the phone from what the server lets its maker
+/// see, so it can never hold more than they may read. The audience narrows it further:
+/// a private memory goes in only if EVERY reader of the book is allowed to see it.
+enum BookAudience {
+  family('Entire family', 'Memories shared with the whole family; every branch of the tree'),
+  nuclear('Nuclear family', 'One household: a person, their current husband or wife (or wives), their children'),
+  extended('Extended family', 'Also their parents, brothers and sisters'),
+  people('Specific people', 'The whole tree, with only the memories all of them may see'),
+  custom('Custom selection', 'Pick generations, a branch or people; only whole-family memories');
+
+  const BookAudience(this.label, this.explain);
+  final String label;
+  final String explain;
+
+  bool get hasAnchor => this == nuclear || this == extended;
+
+  /// The API's audience value for the household kinds.
+  String get api => name.toUpperCase();
+}
+
 /// What the person chose in the sheet.
 class BookOptions {
   const BookOptions({
+    this.audience = BookAudience.family,
+    this.anchorPersonId,
+    this.chosenPeople = const {},
+    this.chosenGenerations = const {},
+    this.branchOf,
     this.scope = BookScope.ancestors,
     this.hideLivingDates = true,
     this.includePhotos = true,
@@ -25,6 +50,20 @@ class BookOptions {
     this.dedication,
     this.compiledBy,
   });
+
+  final BookAudience audience;
+
+  /// NUCLEAR / EXTENDED: whose household (null = the maker's own profile).
+  final String? anchorPersonId;
+
+  /// PEOPLE: the readers. CUSTOM: people to include.
+  final Set<String> chosenPeople;
+
+  /// CUSTOM: whole generations to include.
+  final Set<int> chosenGenerations;
+
+  /// CUSTOM: a branch: this person, their descendants and the spouses who married in.
+  final String? branchOf;
 
   final BookScope scope;
 
@@ -194,6 +233,79 @@ class BookStats {
   final int places;
   final int memories;
 }
+
+// ============================================================================================
+// Audience: who is in the book, and which memories may go in
+// ============================================================================================
+
+/// The people the book covers, or null for everyone on the tree.
+/// [group] is the household from the server (NUCLEAR / EXTENDED), so the app and the API
+/// can't disagree on who a household is.
+Set<String>? bookPeople(FamilyGraphData g, BookOptions o, {Set<String> group = const {}}) {
+  switch (o.audience) {
+    case BookAudience.family:
+    case BookAudience.people:
+      return null;
+    case BookAudience.nuclear:
+    case BookAudience.extended:
+      return group;
+    case BookAudience.custom:
+      final gens = BookPlan.generations(g);
+      return {
+        ...o.chosenPeople,
+        for (final p in g.people)
+          if (o.chosenGenerations.contains(gens[p.id])) p.id,
+        if (o.branchOf != null) ...branch(g, o.branchOf!),
+      };
+  }
+}
+
+/// A branch: [head], everyone descended from them, and the husbands and wives who married in.
+Set<String> branch(FamilyGraphData g, String head) {
+  final out = <String>{};
+  final todo = [head];
+  while (todo.isNotEmpty) {
+    final id = todo.removeLast();
+    if (!out.add(id)) continue;
+    out.addAll(g.spousesOf(id).map((s) => s.id));
+    todo.addAll(g.childrenOf(id).map((c) => c.id));
+  }
+  return out;
+}
+
+/// May this memory go in a book for [readers]?
+///  - readers null (whole family, or a custom book that may be passed to anyone):
+///    only memories shared with the whole family.
+///  - otherwise every reader must be in the memory's audience. [groups] holds the server's
+///    members for each "AUDIENCE|anchor" the memories use.
+bool memoryFitsReaders(Memory m, Set<String>? readers, Map<String, Set<String>> groups) {
+  if (m.audience == 'FAMILY') return true;
+  if (readers == null || readers.isEmpty) return false;
+  final allowed = switch (m.audience) {
+    'PEOPLE' => m.viewerPersonIds.toSet(),
+    'NUCLEAR' || 'EXTENDED' => groups[groupKey(m.audience, m.audienceAnchorId)] ?? const <String>{},
+    _ => const <String>{},
+  };
+  return allowed.containsAll(readers);
+}
+
+String groupKey(String audience, String? anchor) => '$audience|$anchor';
+
+/// The readers a book is for (null = the whole family).
+Set<String>? bookReaders(BookOptions o, {Set<String> group = const {}}) => switch (o.audience) {
+      BookAudience.family || BookAudience.custom => null,
+      BookAudience.nuclear || BookAudience.extended => group,
+      BookAudience.people => o.chosenPeople,
+    };
+
+/// The tree cut down to [ids]: only those people and the links between them. The book is
+/// then drawn exactly as before (tree page, chapters, "In loving memory", numbers).
+FamilyGraphData onlyPeople(FamilyGraphData g, Set<String> ids) => FamilyGraphData(
+      familyName: g.familyName,
+      generations: g.generations,
+      people: g.people.where((p) => ids.contains(p.id)).toList(),
+      relationships: g.relationships.where((r) => ids.contains(r.from) && ids.contains(r.to)).toList(),
+    );
 
 /// Age today, or at death; null if the birth date is unknown.
 int? ageOn(Person p, DateTime today) {
