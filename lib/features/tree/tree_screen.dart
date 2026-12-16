@@ -798,11 +798,6 @@ class _TreeTopBar extends ConsumerWidget {
   /// Room kept on the right for the scope, language, ⓘ and avatar buttons.
   static const endWidth = 330.0;
 
-  /// "Ogunleye family" → "Ogunleye", so the title doesn't read "Ogunleye family family tree".
-  static String shortName(String name) {
-    final cut = name.replaceFirst(RegExp(r'\s+(family|famille|عائلة)$', caseSensitive: false), '').trim();
-    return cut.isEmpty ? name : cut;
-  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -836,7 +831,7 @@ class _TreeTopBar extends ConsumerWidget {
         SizedBox(
           width: titleWidth,
           child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(context.l10n.familyTreeTitle(shortName(family.name)),
+            Text(context.l10n.familyTreeTitle(familyShortName(family.name)),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w700)),

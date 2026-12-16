@@ -13,7 +13,8 @@ import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../map/arcs.dart' show generationColour;
 import '../person/life_events.dart';
-import '../tree/print_tree.dart' show treeFigure;
+import '../tree/print_tree.dart' show treeFigure, treeBackgroundImage;
+import '../tree/tree_style.dart' show familyShortName;
 import 'book_plan.dart';
 
 // ============================================================================================
@@ -365,7 +366,11 @@ class BookData {
     required this.map,
     required this.images,
     required this.fonts,
+    this.treeBackground,
   });
+
+  /// The illustrated tree behind the family-tree page (null if it couldn't be read).
+  final pw.ImageProvider? treeBackground;
 
   final MyFamily family;
   final FamilyGraphData graph;
@@ -463,6 +468,7 @@ Future<BookData> loadBookData(IranApi api, MyFamily family, BookOptions options,
 
   onStep('Loading fonts…');
   final fonts = await _Fonts.load();
+  final treeBackground = await treeBackgroundImage();
   return BookData(
     family: family,
     graph: graph,
@@ -471,6 +477,7 @@ Future<BookData> loadBookData(IranApi api, MyFamily family, BookOptions options,
     map: (map == null || map.places.isEmpty) ? null : map,
     images: images,
     fonts: fonts,
+    treeBackground: treeBackground,
   );
 }
 
@@ -533,7 +540,7 @@ pw.Document _compose(BookData d, Map<String, int> pages, Map<String, int> record
   final base = o.a5 ? 9.5 : 11.0;
   final st = _Styles(base, d.fonts);
   final doc = pw.Document(
-    title: 'The ${d.family.name} family',
+    title: 'The ${familyShortName(d.family.name)} family',
     author: o.compiledBy ?? 'Ìran',
     creator: 'Ìran',
     theme: d.fonts.theme,
@@ -629,7 +636,7 @@ pw.Document _compose(BookData d, Map<String, int> pages, Map<String, int> record
     footer: footer,
     build: (_) => [
       mark('story'),
-      st.kicker('The ${d.family.name} family'),
+      st.kicker('The ${familyShortName(d.family.name)} family'),
       pw.Text('Our story', style: st.h1),
       pw.SizedBox(height: 12),
       ..._paragraphs(d.family.description ?? _storyFallback(d)).map((t) => st.para(t)),
@@ -658,7 +665,14 @@ pw.Document _compose(BookData d, Map<String, int> pages, Map<String, int> record
         pw.SizedBox(height: 12),
         pw.Expanded(
           child: pw.Center(
-            child: treeFigure(family: d.family, graph: d.graph, width: w, height: h, hideLivingDates: o.hideLivingDates),
+            child: treeFigure(
+              family: d.family,
+              graph: d.graph,
+              width: w,
+              height: h,
+              hideLivingDates: o.hideLivingDates,
+              background: d.treeBackground,
+            ),
           ),
         ),
         pw.Align(alignment: pw.Alignment.center, child: pw.Text('${ctx.pageNumber}', style: st.small)),
@@ -847,7 +861,7 @@ String _storyFallback(BookData d) {
   final s = d.plan.stats;
   final from = d.family.originLocation == null ? '' : ', whose roots are in ${d.family.originLocation}';
   final since = s.earliestYear == null ? '' : ' The earliest birth recorded is in ${s.earliestYear}.';
-  return 'This is the book of the ${d.family.name} family$from. It gathers ${s.people} people across '
+  return 'This is the book of the ${familyShortName(d.family.name)} family$from. It gathers ${s.people} people across '
       '${s.generations} generations, with the memories the family has shared.$since\n\n'
       'A family’s story is never finished. Add your family’s history in Ìran (Edit family details) and it will open '
       'the next edition of this book.';

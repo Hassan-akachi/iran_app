@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
@@ -100,6 +101,7 @@ Future<Uint8List> buildTreePdf({
 }) async {
   graph = options.scope.apply(graph, me: family.myPersonId);
   final layout = TreeLayout.compute(graph);
+  final background = await treeBackgroundImage();
 
   // Noto Sans has Yorùbá letters (ẹ ọ ṣ and tone marks); the built-in PDF fonts don't.
   pw.ThemeData theme;
@@ -121,7 +123,7 @@ Future<Uint8List> buildTreePdf({
   final cols = options.poster ? (layout.size.width * scale / areaW).ceil() : 1;
   final rows = options.poster ? (layout.size.height * scale / areaH).ceil() : 1;
 
-  final doc = pw.Document(title: '${family.name} family tree', author: 'Ìran', theme: theme);
+  final doc = pw.Document(title: '${familyShortName(family.name)} family tree', author: 'Ìran', theme: theme);
   final today = DateTime.now();
   final printed = '${today.day} ${_months[today.month - 1]} ${today.year}';
 
@@ -138,6 +140,7 @@ Future<Uint8List> buildTreePdf({
             width: areaW,
             height: areaH,
             child: pw.Stack(overflow: pw.Overflow.clip, children: [
+              if (background != null) _background(background, layout.size, scale, offset),
               pw.Positioned(
                 left: 0,
                 top: 0,
@@ -174,6 +177,7 @@ pw.Widget treeFigure({
   required double width,
   required double height,
   required bool hideLivingDates,
+  pw.ImageProvider? background,
 }) {
   final layout = TreeLayout.compute(graph);
   final s = math.min(width / layout.size.width, height / layout.size.height);
@@ -182,6 +186,7 @@ pw.Widget treeFigure({
     width: w,
     height: h,
     child: pw.Stack(children: [
+      if (background != null) _background(background, layout.size, s, Offset.zero),
       pw.Positioned(
         left: 0,
         top: 0,
@@ -207,6 +212,31 @@ pw.Widget treeFigure({
 }
 
 const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/// The illustrated tree drawn faintly behind the cards, as on screen. Null if it can't be read.
+Future<pw.ImageProvider?> treeBackgroundImage() async {
+  try {
+    final data = await rootBundle.load('assets/tree/tree_background.png');
+    return pw.MemoryImage(data.buffer.asUint8List());
+  } catch (_) {
+    return null;
+  }
+}
+
+/// Same placement as the screen (TREE_REDESIGN.md section 3): as tall as the tree, at most
+/// 1.9 × as wide as tall, centred. Paper is white, so plain transparency stands in for the
+/// screen's multiply blend.
+pw.Widget _background(pw.ImageProvider image, Size tree, double s, Offset o) {
+  final w = math.max(0.0, math.min(tree.width - 80, tree.height * 1.9));
+  return pw.Positioned(
+    left: (tree.width - w) / 2 * s - o.dx,
+    top: -o.dy,
+    child: pw.Opacity(
+      opacity: 0.22,
+      child: pw.Image(image, width: w * s, height: tree.height * s, fit: pw.BoxFit.fill),
+    ),
+  );
+}
 
 PdfColor _pdf(Color c) => PdfColor.fromInt(c.toARGB32());
 
@@ -265,7 +295,7 @@ pw.Widget _headerBlock(MyFamily family, FamilyGraphData graph, String printed, S
     child: pw.Row(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
       pw.Expanded(
         child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-          pw.Text('The ${family.name} family', style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold, color: _indigo)),
+          pw.Text('The ${familyShortName(family.name)} family', style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold, color: _indigo)),
           pw.SizedBox(height: 3),
           pw.Text(sub, style: pw.TextStyle(fontSize: 9, color: _muted)),
         ]),

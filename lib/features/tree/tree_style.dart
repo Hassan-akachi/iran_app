@@ -33,3 +33,9 @@ class TreeColors {
   static Color marriage(int? order) =>
       order == null || order <= 0 ? onlyMarriage : marriages[(order - 1) % marriages.length];
 }
+
+/// "Ogunleye family" → "Ogunleye", so titles that add "family" don't read "Ogunleye family family".
+String familyShortName(String name) {
+  final cut = name.replaceFirst(RegExp(r'\s+(family|famille|عائلة)$', caseSensitive: false), '').trim();
+  return cut.isEmpty ? name : cut;
+}

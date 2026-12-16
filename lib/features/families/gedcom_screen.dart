@@ -1,4 +1,5 @@
 import 'dart:convert';
+import '../tree/tree_style.dart' show familyShortName;
 import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
@@ -36,7 +37,7 @@ class _GedcomScreenState extends ConsumerState<GedcomScreen> {
       await SharePlus.instance.share(ShareParams(
         files: [XFile.fromData(Uint8List.fromList(bytes), name: name, mimeType: 'text/plain')],
         fileNameOverrides: [name],
-        subject: 'The ${widget.family.name} family tree (GEDCOM)',
+        subject: 'The ${familyShortName(widget.family.name)} family tree (GEDCOM)',
       ));
     } catch (e) {
       _snack('$e');
