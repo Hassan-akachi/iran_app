@@ -7,7 +7,11 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 
 import '../../data/models.dart';
+import '../../l10n/l10n.dart';
+import 'scope_picker.dart';
 import 'tree_layout.dart';
+import 'tree_scope.dart';
+import 'tree_style.dart';
 
 enum Paper {
   a4('A4', PdfPageFormat.a4),
@@ -21,7 +25,19 @@ enum Paper {
 
 /// Options for the printed tree.
 class PrintOptions {
-  const PrintOptions({this.paper = Paper.a3, this.poster = false, this.hideLivingDates = true});
+  const PrintOptions({
+    this.paper = Paper.a3,
+    this.poster = false,
+    this.hideLivingDates = true,
+    this.scope = TreeScope.everyone,
+    this.scopeLabel,
+  });
+
+  /// Who is on the poster: the whole family, a household, a connection, a custom selection.
+  final TreeScope scope;
+
+  /// Printed under the title, e.g. "Mama Iyabode’s household" (null for the whole family).
+  final String? scopeLabel;
 
   final Paper paper;
 
@@ -33,11 +49,14 @@ class PrintOptions {
 }
 
 /// Pick paper and privacy, then open the preview, which has Print, Share and Save as PDF.
-Future<void> showPrintTree(BuildContext context, {required MyFamily family, required FamilyGraphData graph}) async {
+/// [scope] starts as what the tree shows; the sheet can change it.
+Future<void> showPrintTree(BuildContext context,
+    {required MyFamily family, required FamilyGraphData graph, TreeScope scope = TreeScope.everyone, String? me}) async {
   final options = await showModalBottomSheet<PrintOptions>(
     context: context,
     showDragHandle: true,
-    builder: (_) => _PrintSheet(graph: graph),
+    isScrollControlled: true,
+    builder: (_) => _PrintSheet(graph: graph, scope: scope, me: me),
   );
   if (options == null || !context.mounted) return;
   await Navigator.of(context).push(MaterialPageRoute(
@@ -79,6 +98,7 @@ Future<Uint8List> buildTreePdf({
   required FamilyGraphData graph,
   required PrintOptions options,
 }) async {
+  graph = options.scope.apply(graph, me: family.myPersonId);
   final layout = TreeLayout.compute(graph);
 
   // Noto Sans has Yorùbá letters (ẹ ọ ṣ and tone marks); the built-in PDF fonts don't.
@@ -112,7 +132,7 @@ Future<Uint8List> buildTreePdf({
         pageFormat: format,
         margin: const pw.EdgeInsets.all(_margin),
         build: (_) => pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-          _headerBlock(family, graph, printed, cols * rows > 1 ? 'Page ${r * cols + c + 1} of ${cols * rows} '
+          _headerBlock(family, graph, printed, options.scopeLabel, cols * rows > 1 ? 'Page ${r * cols + c + 1} of ${cols * rows} '
               '(row ${r + 1}, column ${c + 1})' : null),
           pw.SizedBox(
             width: areaW,
@@ -126,6 +146,7 @@ Future<Uint8List> buildTreePdf({
                   painter: (canvas, size) => _lines(canvas, size, layout, scale, offset),
                 ),
               ),
+              ..._pills(layout, scale, offset),
               for (final p in graph.people)
                 if (_visible(layout.positions[p.id], scale, offset, areaW, areaH))
                   pw.Positioned(
@@ -134,6 +155,7 @@ Future<Uint8List> buildTreePdf({
                     child: _card(p, scale,
                         me: p.id == family.myPersonId,
                         marriedIn: layout.marriedIn.contains(p.id),
+                        founder: layout.founders.contains(p.id),
                         hideDates: options.hideLivingDates && p.living),
                   ),
             ]),
@@ -168,13 +190,17 @@ pw.Widget treeFigure({
           painter: (canvas, size) => _lines(canvas, size, layout, s, Offset.zero),
         ),
       ),
+      ..._pills(layout, s, Offset.zero),
       for (final p in graph.people)
         if (layout.positions[p.id] != null)
           pw.Positioned(
             left: layout.positions[p.id]!.dx * s,
             top: layout.positions[p.id]!.dy * s,
             child: _card(p, s,
-                me: false, marriedIn: layout.marriedIn.contains(p.id), hideDates: hideLivingDates && p.living),
+                me: false,
+                marriedIn: layout.marriedIn.contains(p.id),
+                founder: layout.founders.contains(p.id),
+                hideDates: hideLivingDates && p.living),
           ),
     ]),
   );
@@ -182,14 +208,44 @@ pw.Widget treeFigure({
 
 const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-final _indigo = PdfColor.fromInt(0xFF1E2A5A);
-final _ochre = PdfColor.fromInt(0xFFE0A63A);
-final _ochreText = PdfColor.fromInt(0xFFA8741A);
-final _muted = PdfColor.fromInt(0xFF737A88);
-final _line = PdfColor.fromInt(0xFFB9BDC7);
-final _cardFill = PdfColor.fromInt(0xFFFFFFFF);
-final _marriedInFill = PdfColor.fromInt(0xFFF5F2EC);
-final _raised = PdfColor.fromInt(0xFF5B6BB5);
+PdfColor _pdf(Color c) => PdfColor.fromInt(c.toARGB32());
+
+final _indigo = _pdf(TreeColors.indigo);
+final _gold = _pdf(TreeColors.gold);
+final _muted = _pdf(TreeColors.dates);
+final _line = _pdf(TreeColors.connector);
+final _cardFill = _pdf(TreeColors.card);
+final _cardBorder = _pdf(TreeColors.cardBorder);
+final _raised = _pdf(TreeColors.raised);
+
+/// "1st marriage" pills over a founder's partners.
+List<pw.Widget> _pills(TreeLayout layout, double s, Offset o) => [
+      for (final pill in layout.pills)
+        pw.Positioned(
+          left: (pill.center.dx - 60) * s - o.dx,
+          top: (pill.center.dy - TreeLayout.pillHeight / 2) * s - o.dy,
+          child: pw.SizedBox(
+            width: 120 * s,
+            height: TreeLayout.pillHeight * s,
+            child: pw.Center(
+              child: pw.Container(
+                padding: pw.EdgeInsets.symmetric(horizontal: 8 * s, vertical: 3 * s),
+                decoration: pw.BoxDecoration(
+                    color: _pdf(TreeColors.marriage(pill.order)), borderRadius: pw.BorderRadius.circular(10 * s)),
+                child: pw.Text(_ordinalMarriage(pill.order),
+                    style: pw.TextStyle(fontSize: 10.5 * s, color: PdfColors.white, fontWeight: pw.FontWeight.bold)),
+              ),
+            ),
+          ),
+        ),
+    ];
+
+String _ordinalMarriage(int n) => switch (n) {
+      1 => '1st marriage',
+      2 => '2nd marriage',
+      3 => '3rd marriage',
+      _ => '${n}th marriage',
+    };
 
 bool _visible(Offset? pos, double scale, Offset offset, double w, double h) {
   if (pos == null) return false;
@@ -197,8 +253,9 @@ bool _visible(Offset? pos, double scale, Offset offset, double w, double h) {
   return x + TreeLayout.cardWidth * scale > 0 && x < w && y + TreeLayout.cardHeight * scale > 0 && y < h;
 }
 
-pw.Widget _headerBlock(MyFamily family, FamilyGraphData graph, String printed, String? page) {
+pw.Widget _headerBlock(MyFamily family, FamilyGraphData graph, String printed, String? scopeLabel, String? page) {
   final sub = [
+    if (scopeLabel != null) scopeLabel,
     if (family.motto != null) '“${family.motto}”',
     if (family.originLocation != null) family.originLocation!,
     '${graph.people.length} people · ${graph.generations} generations',
@@ -218,10 +275,12 @@ pw.Widget _headerBlock(MyFamily family, FamilyGraphData graph, String printed, S
         if (page != null) pw.Text(page, style: pw.TextStyle(fontSize: 8, color: _muted)),
         pw.SizedBox(height: 4),
         pw.Row(mainAxisSize: pw.MainAxisSize.min, children: [
-          pw.Container(width: 14, height: 2.5, color: _ochre),
-          pw.SizedBox(width: 4),
-          pw.Text('married', style: pw.TextStyle(fontSize: 8, color: _muted)),
-          pw.SizedBox(width: 10),
+          for (final (i, label) in [(1, '1st'), (2, '2nd'), (3, '3rd'), (4, '4th'), (0, 'only marriage')]) ...[
+            pw.Container(width: 12, height: 2.5, color: _pdf(TreeColors.marriage(i))),
+            pw.SizedBox(width: 3),
+            pw.Text(label, style: pw.TextStyle(fontSize: 8, color: _muted)),
+            pw.SizedBox(width: 8),
+          ],
           pw.Container(width: 14, height: 1.5, color: _line),
           pw.SizedBox(width: 4),
           pw.Text('parent – child', style: pw.TextStyle(fontSize: 8, color: _muted)),
@@ -230,7 +289,7 @@ pw.Widget _headerBlock(MyFamily family, FamilyGraphData graph, String printed, S
           pw.SizedBox(width: 4),
           pw.Text('adopted or fostered (dashed)', style: pw.TextStyle(fontSize: 8, color: _muted)),
           pw.SizedBox(width: 10),
-          pw.Text('- - - divorced', style: pw.TextStyle(fontSize: 8, color: _ochreText)),
+          pw.Text('- - - divorced or separated', style: pw.TextStyle(fontSize: 8, color: _muted)),
         ]),
       ]),
     ]),
@@ -262,69 +321,104 @@ void _lines(PdfGraphics canvas, PdfPoint size, TreeLayout layout, double s, Offs
     canvas.setLineDashPattern([]);
   }
 
-  stroke(layout.connectors, _line, math.max(0.5, 2 * s));
+  stroke(layout.connectors, _line, math.max(0.4, 1.5 * s));
   stroke(layout.raisedLinks, _raised, math.max(0.5, 2 * s));
-  stroke(layout.marriages, _ochre, math.max(0.8, 3 * s));
+  // One colour per marriage order: 1st blue, 2nd green, 3rd orange, 4th purple, only gold.
+  final byOrder = <int, List<TreeLine>>{};
+  for (final m in layout.marriages) {
+    (byOrder[m.order ?? 0] ??= []).add(m);
+  }
+  byOrder.forEach((order, lines) => stroke(lines, _pdf(TreeColors.marriage(order)), math.max(0.8, 3 * s)));
 }
 
-pw.Widget _card(Person p, double s, {required bool me, required bool marriedIn, required bool hideDates}) {
+/// The same card as on screen: avatar circle with initials on top, name, years and a cross
+/// for those who have passed. Photos aren't fetched for printing (it would need the network).
+pw.Widget _card(Person p, double s,
+    {required bool me, required bool marriedIn, required bool hideDates, bool founder = false}) {
   final years = hideDates ? '' : p.years;
+  final avatarBg = !p.living ? _pdf(TreeColors.deceased) : marriedIn ? _pdf(TreeColors.marriedIn) : _indigo;
+  final avatarFg = marriedIn && p.living ? _pdf(TreeColors.marriedInText) : PdfColors.white;
   return pw.Container(
     width: TreeLayout.cardWidth * s,
     height: TreeLayout.cardHeight * s,
-    padding: pw.EdgeInsets.symmetric(horizontal: 8 * s, vertical: 6 * s),
+    padding: pw.EdgeInsets.fromLTRB(4 * s, 8 * s, 4 * s, 0),
     decoration: pw.BoxDecoration(
-      color: marriedIn ? _marriedInFill : _cardFill,
-      borderRadius: pw.BorderRadius.circular(10 * s),
-      border: pw.Border.all(color: me ? _ochre : (p.living ? _indigo : _muted), width: (me ? 3 : 1.2) * s),
+      color: _cardFill,
+      borderRadius: pw.BorderRadius.circular(16 * s),
+      border: pw.Border.all(
+          color: founder ? _gold : (me ? _indigo : _cardBorder), width: (founder || me ? 2 : 1) * s),
     ),
-    child: pw.Column(
-      mainAxisAlignment: pw.MainAxisAlignment.center,
-      crossAxisAlignment: pw.CrossAxisAlignment.start,
-      children: [
-        pw.Text(
-          p.displayName,
-          maxLines: 2,
-          style: pw.TextStyle(fontSize: 14 * s, fontWeight: pw.FontWeight.bold, color: p.living ? _indigo : _muted),
+    child: pw.Column(children: [
+      pw.Container(
+        width: 50 * s,
+        height: 50 * s,
+        alignment: pw.Alignment.center,
+        decoration: pw.BoxDecoration(
+          color: avatarBg,
+          shape: pw.BoxShape.circle,
+          border: founder ? pw.Border.all(color: _gold, width: 2 * s) : null,
         ),
-        if (years.isNotEmpty) ...[
-          pw.SizedBox(height: 2 * s),
-          pw.Text(years, style: pw.TextStyle(fontSize: 11 * s, color: _muted)),
-        ],
-        if (me) pw.Text('You', style: pw.TextStyle(fontSize: 10 * s, color: _ochreText, fontWeight: pw.FontWeight.bold)),
-      ],
-    ),
+        child: pw.Text(p.initials,
+            style: pw.TextStyle(fontSize: 15 * s, color: avatarFg, fontWeight: pw.FontWeight.bold)),
+      ),
+      pw.SizedBox(height: 6 * s),
+      pw.Text(p.displayName,
+          maxLines: 2,
+          textAlign: pw.TextAlign.center,
+          style: pw.TextStyle(fontSize: 12.5 * s, fontWeight: pw.FontWeight.bold)),
+      if (years.isNotEmpty || !p.living)
+        pw.Text('$years${p.living ? '' : ' †'}', style: pw.TextStyle(fontSize: 10.5 * s, color: _muted)),
+      if (me) pw.Text('You', style: pw.TextStyle(fontSize: 9 * s, color: _indigo, fontWeight: pw.FontWeight.bold)),
+    ]),
   );
 }
 
 class _PrintSheet extends StatefulWidget {
-  const _PrintSheet({required this.graph});
+  const _PrintSheet({required this.graph, required this.scope, this.me});
 
   final FamilyGraphData graph;
+  final TreeScope scope;
+  final String? me;
 
   @override
   State<_PrintSheet> createState() => _PrintSheetState();
 }
 
 class _PrintSheetState extends State<_PrintSheet> {
-  late final TreeLayout _layout = TreeLayout.compute(widget.graph);
+  late TreeScope _scope = widget.scope;
+  late FamilyGraphData _shown = _scope.apply(widget.graph, me: widget.me);
+  late TreeLayout _layout = TreeLayout.compute(_shown);
   Paper _paper = Paper.a3;
+
+  void _setScope(TreeScope s) => setState(() {
+        _scope = s;
+        if (s.problem(me: widget.me) != null) return;
+        _shown = s.apply(widget.graph, me: widget.me);
+        _layout = TreeLayout.compute(_shown);
+      });
   bool _poster = false;
   bool _hideLiving = true;
 
   @override
   Widget build(BuildContext context) {
     // Name size on paper: 14 px on screen × scale. Under ~5 pt is hard to read.
-    final namePt = 14 * fitScale(_layout, _paper);
+    final namePt = 12.5 * fitScale(_layout, _paper);
+    final ready = _scope.problem(me: widget.me) == null;
     final tooSmall = !_poster && namePt < 5;
     return SafeArea(
+      child: ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.88),
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text('Print the tree', style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 4),
-          Text('${widget.graph.people.length} people · ${widget.graph.generations} generations',
+          Text('${_shown.people.length} people · ${_shown.generations} generations',
               style: const TextStyle(color: Colors.grey)),
+          const SizedBox(height: 16),
+          Text(context.l10n.printWho, style: const TextStyle(fontWeight: FontWeight.w600)),
+          const SizedBox(height: 8),
+          ScopePicker(graph: widget.graph, value: _scope, me: widget.me, onChanged: _setScope),
           const SizedBox(height: 16),
           const Text('Paper', style: TextStyle(fontWeight: FontWeight.w600)),
           const SizedBox(height: 8),
@@ -359,8 +453,16 @@ class _PrintSheetState extends State<_PrintSheet> {
             ),
           const SizedBox(height: 8),
           FilledButton.icon(
-            onPressed: () => Navigator.of(context)
-                .pop(PrintOptions(paper: _paper, poster: _poster, hideLivingDates: _hideLiving)),
+            onPressed: !ready
+                ? null
+                : () => Navigator.of(context).pop(PrintOptions(
+                      paper: _paper,
+                      poster: _poster,
+                      hideLivingDates: _hideLiving,
+                      scope: _scope,
+                      scopeLabel:
+                          _scope.isEveryone ? null : ScopePicker.describe(context, widget.graph, _scope, me: widget.me),
+                    )),
             icon: const Icon(Icons.print_outlined),
             label: const Text('Preview'),
             style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
@@ -369,6 +471,7 @@ class _PrintSheetState extends State<_PrintSheet> {
           const Text('From the preview you can print, share, or save as PDF.',
               textAlign: TextAlign.center, style: TextStyle(color: Colors.grey, fontSize: 12)),
         ]),
+      ),
       ),
     );
   }

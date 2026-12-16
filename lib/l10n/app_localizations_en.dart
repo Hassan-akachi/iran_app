@@ -2123,4 +2123,191 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get changeWhoCanSee => 'Who can see this';
+
+  @override
+  String get appTagline => 'Your family’s lineage, memories and history';
+
+  @override
+  String get navFamilyTree => 'Family tree';
+
+  @override
+  String get navMigrationMap => 'Migration map';
+
+  @override
+  String get navFamilyBook => 'Family book';
+
+  @override
+  String get navSettings => 'Settings';
+
+  @override
+  String get backToFamilies => 'Back to your families';
+
+  @override
+  String get youBadge => 'You';
+
+  @override
+  String familyTreeTitle(String name) {
+    return '$name family tree';
+  }
+
+  @override
+  String treeGenerationCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count generations',
+      one: '1 generation',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String treePeopleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people',
+      one: '1 person',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get legendTitle => 'Marriage lines';
+
+  @override
+  String get legend1st => '1st marriage';
+
+  @override
+  String get legend2nd => '2nd marriage';
+
+  @override
+  String get legend3rd => '3rd marriage';
+
+  @override
+  String get legend4th => '4th marriage';
+
+  @override
+  String legendNth(int n) {
+    return 'Marriage $n';
+  }
+
+  @override
+  String get legendOnly => 'Only marriage';
+
+  @override
+  String get legendPassedOn => 'Passed on';
+
+  @override
+  String get legendShow => 'Marriage lines';
+
+  @override
+  String get scopeTitle => 'Who’s on the tree?';
+
+  @override
+  String get scopeButton => 'Who’s on the tree';
+
+  @override
+  String get scopeEveryone => 'Whole family';
+
+  @override
+  String get scopeNuclear => 'Nuclear family';
+
+  @override
+  String get scopeExtended => 'Extended family';
+
+  @override
+  String get scopeConnection => 'Connection';
+
+  @override
+  String get scopeCustom => 'Custom selection';
+
+  @override
+  String get scopeEveryoneHint => 'Everyone on the family tree.';
+
+  @override
+  String get scopeNuclearHint =>
+      'One household: a person, their current husband or wife (or wives) and their children.';
+
+  @override
+  String get scopeExtendedHint =>
+      'The household, plus their parents, brothers and sisters.';
+
+  @override
+  String get scopeConnectionHint =>
+      'Pick two or more people: only the relatives that link them are shown.';
+
+  @override
+  String get scopeCustomHint =>
+      'Pick people, whole generations or a branch: only those appear.';
+
+  @override
+  String get scopePeople => 'People';
+
+  @override
+  String get scopeGenerations => 'Generations';
+
+  @override
+  String scopeGenerationN(int n) {
+    return 'Generation $n';
+  }
+
+  @override
+  String get scopeBranch => 'A branch';
+
+  @override
+  String get scopeBranchHint =>
+      'A person, everyone descended from them, and the partners who married in';
+
+  @override
+  String get scopeNoBranch => 'No branch';
+
+  @override
+  String get scopeSearchPeople => 'Search people';
+
+  @override
+  String scopeShowing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people on the tree',
+      one: '1 person on the tree',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get scopeShow => 'Show';
+
+  @override
+  String get scopeShowAll => 'Show the whole family';
+
+  @override
+  String scopeHouseholdOf(String name) {
+    return '$name’s household';
+  }
+
+  @override
+  String scopeExtendedOf(String name) {
+    return '$name’s extended family';
+  }
+
+  @override
+  String scopeConnectionOf(String names) {
+    return 'How $names are related';
+  }
+
+  @override
+  String get scopePickTwo => 'Pick at least two people.';
+
+  @override
+  String get scopePickSomething => 'Pick people, a generation or a branch.';
+
+  @override
+  String scopeKinship(String from, String to, String word) {
+    return '$from is $to’s $word';
+  }
+
+  @override
+  String get printWho => 'Who’s on the poster?';
 }

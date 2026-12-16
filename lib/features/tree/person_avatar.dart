@@ -9,7 +9,15 @@ import '../../core/data_saver.dart';
 /// Profile photo when there is one, otherwise initials on a colour:
 /// indigo = blood relative, sand = married in, grey = deceased.
 class PersonAvatar extends StatelessWidget {
-  const PersonAvatar({super.key, required this.person, this.radius = 22, this.marriedIn = false, this.imageBytes});
+  const PersonAvatar({
+    super.key,
+    required this.person,
+    this.radius = 22,
+    this.marriedIn = false,
+    this.imageBytes,
+    this.background,
+    this.foreground,
+  });
 
   final Person person;
   final double radius;
@@ -18,14 +26,18 @@ class PersonAvatar extends StatelessWidget {
   /// A photo picked on the device but not uploaded yet (preview before Save).
   final Uint8List? imageBytes;
 
+  /// Colours for the initials circle when the caller has its own palette (the tree cards).
+  final Color? background;
+  final Color? foreground;
+
   @override
   Widget build(BuildContext context) {
-    final bg = !person.living
+    final bg = background ?? (!person.living
         ? IranColors.deceased
         : marriedIn
             ? IranColors.marriedIn
-            : IranColors.indigo;
-    final fg = marriedIn && person.living ? const Color(0xFF4A3208) : Colors.white;
+            : IranColors.indigo);
+    final fg = foreground ?? (marriedIn && person.living ? const Color(0xFF4A3208) : Colors.white);
     final initials = Text(person.initials,
         style: TextStyle(color: fg, fontWeight: FontWeight.w700, fontSize: radius * 0.68));
 

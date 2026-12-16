@@ -3543,6 +3543,294 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Who can see this'**
   String get changeWhoCanSee;
+
+  /// No description provided for @appTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Your family’s lineage, memories and history'**
+  String get appTagline;
+
+  /// No description provided for @navFamilyTree.
+  ///
+  /// In en, this message translates to:
+  /// **'Family tree'**
+  String get navFamilyTree;
+
+  /// No description provided for @navMigrationMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Migration map'**
+  String get navMigrationMap;
+
+  /// No description provided for @navFamilyBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Family book'**
+  String get navFamilyBook;
+
+  /// No description provided for @navSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get navSettings;
+
+  /// No description provided for @backToFamilies.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to your families'**
+  String get backToFamilies;
+
+  /// No description provided for @youBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get youBadge;
+
+  /// No description provided for @familyTreeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} family tree'**
+  String familyTreeTitle(String name);
+
+  /// No description provided for @treeGenerationCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 generation} other{{count} generations}}'**
+  String treeGenerationCount(int count);
+
+  /// No description provided for @treePeopleCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 person} other{{count} people}}'**
+  String treePeopleCount(int count);
+
+  /// No description provided for @legendTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Marriage lines'**
+  String get legendTitle;
+
+  /// No description provided for @legend1st.
+  ///
+  /// In en, this message translates to:
+  /// **'1st marriage'**
+  String get legend1st;
+
+  /// No description provided for @legend2nd.
+  ///
+  /// In en, this message translates to:
+  /// **'2nd marriage'**
+  String get legend2nd;
+
+  /// No description provided for @legend3rd.
+  ///
+  /// In en, this message translates to:
+  /// **'3rd marriage'**
+  String get legend3rd;
+
+  /// No description provided for @legend4th.
+  ///
+  /// In en, this message translates to:
+  /// **'4th marriage'**
+  String get legend4th;
+
+  /// No description provided for @legendNth.
+  ///
+  /// In en, this message translates to:
+  /// **'Marriage {n}'**
+  String legendNth(int n);
+
+  /// No description provided for @legendOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only marriage'**
+  String get legendOnly;
+
+  /// No description provided for @legendPassedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Passed on'**
+  String get legendPassedOn;
+
+  /// No description provided for @legendShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Marriage lines'**
+  String get legendShow;
+
+  /// No description provided for @scopeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Who’s on the tree?'**
+  String get scopeTitle;
+
+  /// No description provided for @scopeButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Who’s on the tree'**
+  String get scopeButton;
+
+  /// No description provided for @scopeEveryone.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole family'**
+  String get scopeEveryone;
+
+  /// No description provided for @scopeNuclear.
+  ///
+  /// In en, this message translates to:
+  /// **'Nuclear family'**
+  String get scopeNuclear;
+
+  /// No description provided for @scopeExtended.
+  ///
+  /// In en, this message translates to:
+  /// **'Extended family'**
+  String get scopeExtended;
+
+  /// No description provided for @scopeConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection'**
+  String get scopeConnection;
+
+  /// No description provided for @scopeCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom selection'**
+  String get scopeCustom;
+
+  /// No description provided for @scopeEveryoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone on the family tree.'**
+  String get scopeEveryoneHint;
+
+  /// No description provided for @scopeNuclearHint.
+  ///
+  /// In en, this message translates to:
+  /// **'One household: a person, their current husband or wife (or wives) and their children.'**
+  String get scopeNuclearHint;
+
+  /// No description provided for @scopeExtendedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The household, plus their parents, brothers and sisters.'**
+  String get scopeExtendedHint;
+
+  /// No description provided for @scopeConnectionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick two or more people: only the relatives that link them are shown.'**
+  String get scopeConnectionHint;
+
+  /// No description provided for @scopeCustomHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick people, whole generations or a branch: only those appear.'**
+  String get scopeCustomHint;
+
+  /// No description provided for @scopePeople.
+  ///
+  /// In en, this message translates to:
+  /// **'People'**
+  String get scopePeople;
+
+  /// No description provided for @scopeGenerations.
+  ///
+  /// In en, this message translates to:
+  /// **'Generations'**
+  String get scopeGenerations;
+
+  /// No description provided for @scopeGenerationN.
+  ///
+  /// In en, this message translates to:
+  /// **'Generation {n}'**
+  String scopeGenerationN(int n);
+
+  /// No description provided for @scopeBranch.
+  ///
+  /// In en, this message translates to:
+  /// **'A branch'**
+  String get scopeBranch;
+
+  /// No description provided for @scopeBranchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A person, everyone descended from them, and the partners who married in'**
+  String get scopeBranchHint;
+
+  /// No description provided for @scopeNoBranch.
+  ///
+  /// In en, this message translates to:
+  /// **'No branch'**
+  String get scopeNoBranch;
+
+  /// No description provided for @scopeSearchPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Search people'**
+  String get scopeSearchPeople;
+
+  /// No description provided for @scopeShowing.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 person on the tree} other{{count} people on the tree}}'**
+  String scopeShowing(int count);
+
+  /// No description provided for @scopeShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get scopeShow;
+
+  /// No description provided for @scopeShowAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the whole family'**
+  String get scopeShowAll;
+
+  /// No description provided for @scopeHouseholdOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}’s household'**
+  String scopeHouseholdOf(String name);
+
+  /// No description provided for @scopeExtendedOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}’s extended family'**
+  String scopeExtendedOf(String name);
+
+  /// No description provided for @scopeConnectionOf.
+  ///
+  /// In en, this message translates to:
+  /// **'How {names} are related'**
+  String scopeConnectionOf(String names);
+
+  /// No description provided for @scopePickTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick at least two people.'**
+  String get scopePickTwo;
+
+  /// No description provided for @scopePickSomething.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick people, a generation or a branch.'**
+  String get scopePickSomething;
+
+  /// No description provided for @scopeKinship.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} is {to}’s {word}'**
+  String scopeKinship(String from, String to, String word);
+
+  /// No description provided for @printWho.
+  ///
+  /// In en, this message translates to:
+  /// **'Who’s on the poster?'**
+  String get printWho;
 }
 
 class _AppLocalizationsDelegate

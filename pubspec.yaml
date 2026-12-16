@@ -48,6 +48,8 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   generate: true                   # builds lib/l10n/app_localizations.dart from the .arb files (see l10n.yaml)
+  assets:
+    - assets/tree/tree_background.png # the faint tree behind the family tree (TREE_REDESIGN.md)
 
 # Shown by the OS for the split second before Flutter starts; then the animated splash takes over.
 flutter_native_splash:

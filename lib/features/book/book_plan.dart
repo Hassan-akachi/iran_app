@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import '../tree/tree_scope.dart' show connection;
 import '../../data/models.dart';
 
 /// Who gets a chapter of their own.
@@ -23,6 +24,7 @@ enum BookAudience {
   nuclear('Nuclear family', 'One household: a person, their current husband or wife (or wives), their children'),
   extended('Extended family', 'Also their parents, brothers and sisters'),
   people('Specific people', 'The whole tree, with only the memories all of them may see'),
+  connection('Connection', 'Two or more people and only the relatives that link them; only whole-family memories'),
   custom('Custom selection', 'Pick generations, a branch or people; only whole-family memories');
 
   const BookAudience(this.label, this.explain);
@@ -249,6 +251,8 @@ Set<String>? bookPeople(FamilyGraphData g, BookOptions o, {Set<String> group = c
     case BookAudience.nuclear:
     case BookAudience.extended:
       return group;
+    case BookAudience.connection:
+      return connection(g, o.chosenPeople.toList());
     case BookAudience.custom:
       final gens = BookPlan.generations(g);
       return {
@@ -293,7 +297,8 @@ String groupKey(String audience, String? anchor) => '$audience|$anchor';
 
 /// The readers a book is for (null = the whole family).
 Set<String>? bookReaders(BookOptions o, {Set<String> group = const {}}) => switch (o.audience) {
-      BookAudience.family || BookAudience.custom => null,
+      // A connection or custom book may be passed to anyone: whole-family memories only.
+      BookAudience.family || BookAudience.custom || BookAudience.connection => null,
       BookAudience.nuclear || BookAudience.extended => group,
       BookAudience.people => o.chosenPeople,
     };

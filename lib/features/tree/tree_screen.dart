@@ -14,6 +14,10 @@ import 'print_tree.dart';
 import 'tree_filter.dart';
 import '../families/invite_sheet.dart';
 import 'tree_layout.dart';
+import 'tree_scope.dart';
+import 'tree_style.dart';
+import 'scope_picker.dart';
+import '../families/family_logo.dart';
 import '../../l10n/l10n.dart';
 
 /// The main screen: a zoomable, pannable family tree (pinch / scroll / drag),
@@ -27,9 +31,23 @@ class TreeTourKeys {
 }
 
 class TreeScreen extends ConsumerWidget {
-  const TreeScreen({super.key, required this.family, this.onFamilyChanged, this.tourKeys, this.onReady});
+  const TreeScreen({
+    super.key,
+    required this.family,
+    this.onFamilyChanged,
+    this.tourKeys,
+    this.onReady,
+    this.wideFrame = false,
+    this.onShowDetails,
+  });
 
   final MyFamily family;
+
+  /// Wide screens (≥ 1100 px): the tree draws its own top bar (family, search, language, ⓘ, you).
+  final bool wideFrame;
+
+  /// The ⓘ button in the top bar: the family sheet (story, dues, book, words, GEDCOM).
+  final VoidCallback? onShowDetails;
   final TreeTourKeys? tourKeys;
 
   /// Called once the tree is laid out and fitted on screen (the tour starts then).
@@ -42,7 +60,17 @@ class TreeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final graph = ref.watch(graphProvider(family.id));
     return graph.when(
-      data: (g) => g.people.isEmpty ? _EmptyTree(family: family, graph: g) : _TreeCanvas(family: family, graph: g, onFamilyChanged: onFamilyChanged, tourKeys: tourKeys, onReady: onReady),
+      data: (g) => g.people.isEmpty
+          ? _EmptyTree(family: family, graph: g)
+          : _TreeCanvas(
+              family: family,
+              graph: g,
+              onFamilyChanged: onFamilyChanged,
+              tourKeys: tourKeys,
+              onReady: onReady,
+              wideFrame: wideFrame,
+              onShowDetails: onShowDetails,
+            ),
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (e, _) => Center(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -95,7 +123,18 @@ class _EmptyTree extends StatelessWidget {
 }
 
 class _TreeCanvas extends ConsumerStatefulWidget {
-  const _TreeCanvas({required this.family, required this.graph, this.onFamilyChanged, this.tourKeys, this.onReady});
+  const _TreeCanvas({
+    required this.family,
+    required this.graph,
+    this.onFamilyChanged,
+    this.tourKeys,
+    this.onReady,
+    this.wideFrame = false,
+    this.onShowDetails,
+  });
+
+  final bool wideFrame;
+  final VoidCallback? onShowDetails;
 
   final MyFamily family;
   final TreeTourKeys? tourKeys;
@@ -111,8 +150,14 @@ class _TreeCanvasState extends ConsumerState<_TreeCanvas> {
   static const _panelWidth = 380.0;
   static const _wideBreakpoint = 900.0;
 
+  static const _topBarHeight = 96.0;
+
   final _transform = TransformationController();
   late TreeLayout _layout;
+
+  /// Who is on the tree (whole family, a household, a connection...), and the tree cut to it.
+  TreeScope _scope = TreeScope.everyone;
+  late FamilyGraphData _shown;
   Size _viewport = Size.zero;
   String? _selected;
   bool _didFit = false;
@@ -138,7 +183,11 @@ class _TreeCanvasState extends ConsumerState<_TreeCanvas> {
   }
 
   void _relayout() {
-    _layout = TreeLayout.compute(widget.graph);
+    final cut = _scope.apply(widget.graph, me: widget.family.myPersonId);
+    // A scope that no longer matches anyone (a person was deleted): back to the whole family.
+    if (cut.people.isEmpty) _scope = TreeScope.everyone;
+    _shown = cut.people.isEmpty ? widget.graph : cut;
+    _layout = TreeLayout.compute(_shown);
     // Generation number = which row of the canvas a card sits on (1 = top).
     final rows = _layout.positions.values.map((o) => o.dy).toSet().toList()..sort();
     _rowOf = {for (final e in _layout.positions.entries) e.key: rows.indexOf(e.value.dy) + 1};
@@ -166,7 +215,7 @@ class _TreeCanvasState extends ConsumerState<_TreeCanvas> {
 
   /// Matching ids in reading order (top row first, left to right), or null when no filter is on.
   List<String>? get _matches {
-    final set = _filter.apply(widget.graph, generationOf: (id) => _rowOf[id] ?? 0, me: widget.family.myPersonId);
+    final set = _filter.apply(_shown, generationOf: (id) => _rowOf[id] ?? 0, me: widget.family.myPersonId);
     if (set == null) return null;
     final list = set.where(_layout.positions.containsKey).toList()
       ..sort((a, b) {
@@ -220,14 +269,32 @@ class _TreeCanvasState extends ConsumerState<_TreeCanvas> {
         generations: _rowOf.values.fold<int>(0, math.max),
         hasMe: widget.family.myPersonId != null,
         countFor: (f) =>
-            f.apply(widget.graph, generationOf: (id) => _rowOf[id] ?? 0, me: widget.family.myPersonId)?.length ??
-            widget.graph.people.length,
+            f.apply(_shown, generationOf: (id) => _rowOf[id] ?? 0, me: widget.family.myPersonId)?.length ??
+            _shown.people.length,
       ),
     );
     if (next != null && mounted) _setFilter(next);
   }
 
   bool get _wide => _viewport.width >= _wideBreakpoint;
+
+  Future<void> _openScope() async {
+    final next = await showScopeSheet(context, graph: widget.graph, initial: _scope, me: widget.family.myPersonId);
+    if (next != null && mounted) _setScope(next);
+  }
+
+  /// Show only the chosen people, laid out as their own tree, then fit it on screen.
+  void _setScope(TreeScope next) {
+    setState(() {
+      _scope = next;
+      _selected = null;
+      _cursor = -1;
+      _relayout();
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _fit();
+    });
+  }
 
 
   /// Width left for the tree when the side panel is open.
@@ -377,15 +444,19 @@ class _TreeCanvasState extends ConsumerState<_TreeCanvas> {
 
   @override
   Widget build(BuildContext context) {
-    final g = widget.graph;
+    final g = _shown; // the people on the tree now (everyone, or the chosen scope)
+    final full = widget.graph; // details and relatives always use the whole family
     final me = widget.family.myPersonId;
     final matches = _matches;
     final matchSet = matches?.toSet();
     final current = matches != null && _cursor >= 0 && _cursor < matches.length ? matches[_cursor] : null;
     final tourCard = widget.tourKeys == null ? null : _tourCardId; // once per build, not per card
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final frame = widget.wideFrame;
 
     return LayoutBuilder(builder: (context, constraints) {
-      _viewport = constraints.biggest;
+      final topBar = frame ? _topBarHeight : 0.0;
+      _viewport = Size(constraints.maxWidth, constraints.maxHeight - topBar);
       if (!_didFit) {
         _didFit = true;
         WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -395,72 +466,112 @@ class _TreeCanvasState extends ConsumerState<_TreeCanvas> {
         });
       }
 
+      final search = _SearchPanel(
+        key: widget.tourKeys?.search,
+        controller: _search,
+        focus: _searchFocus,
+        filter: _filter,
+        graph: g,
+        matches: matches,
+        cursor: _cursor,
+        me: me,
+        pill: frame,
+        onQuery: (q) => setState(() {
+          _filter = _filter.copyWith(query: q);
+          _cursor = -1;
+        }),
+        onPick: _pickResult,
+        onStep: _step,
+        onFilters: _openFilters,
+        onClear: _clearFilter,
+        // Phones: the "who's on the tree" button sits in the search box; wide: in the top bar.
+        onScope: frame ? null : _openScope,
+        scopeActive: !_scope.isEveryone,
+      );
+
       final canvas = Stack(
         children: [
           Positioned.fill(
-            child: InteractiveViewer(
-              key: widget.tourKeys?.canvas,
-              transformationController: _transform,
-              constrained: false, // the canvas can be bigger than the screen
-              boundaryMargin: const EdgeInsets.all(double.infinity),
-              minScale: 0.2,
-              maxScale: 2.5,
-              child: SizedBox(
-                width: _layout.size.width,
-                height: _layout.size.height,
-                child: Stack(
-                  children: [
-                    Positioned.fill(child: CustomPaint(painter: _LinesPainter(_layout))),
-                    for (final p in g.people)
-                      Positioned(
-                        left: _layout.positions[p.id]!.dx,
-                        top: _layout.positions[p.id]!.dy,
-                        child: KeyedSubtree(
-                          key: p.id == tourCard ? widget.tourKeys!.card : null,
-                          child: PersonCard(
-                          person: p,
-                          isMe: p.id == me,
-                          isSelected: p.id == _selected || p.id == current,
-                          dimmed: matchSet != null && !matchSet.contains(p.id),
-                          marriedIn: _layout.marriedIn.contains(p.id),
-                          onTap: () => _select(p.id),
+            child: ColoredBox(
+              color: dark ? TreeColors.canvasDark : TreeColors.canvas,
+              child: InteractiveViewer(
+                key: widget.tourKeys?.canvas,
+                transformationController: _transform,
+                constrained: false, // the canvas can be bigger than the screen
+                boundaryMargin: const EdgeInsets.all(double.infinity),
+                minScale: 0.2,
+                maxScale: 2.5,
+                child: SizedBox(
+                  width: _layout.size.width,
+                  height: _layout.size.height,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      _TreeBackground(size: _layout.size, dark: dark),
+                      Positioned.fill(child: CustomPaint(painter: _LinesPainter(_layout))),
+                      for (final pill in _layout.pills)
+                        Positioned(
+                          left: pill.center.dx - 60,
+                          top: pill.center.dy - TreeLayout.pillHeight / 2,
+                          width: 120,
+                          height: TreeLayout.pillHeight,
+                          child: _MarriagePill(order: pill.order),
                         ),
+                      for (final p in g.people)
+                        Positioned(
+                          left: _layout.positions[p.id]!.dx,
+                          top: _layout.positions[p.id]!.dy,
+                          child: KeyedSubtree(
+                            key: p.id == tourCard ? widget.tourKeys!.card : null,
+                            child: PersonCard(
+                              person: p,
+                              isMe: p.id == me,
+                              isSelected: p.id == _selected || p.id == current,
+                              dimmed: matchSet != null && !matchSet.contains(p.id),
+                              marriedIn: _layout.marriedIn.contains(p.id),
+                              founder: _layout.founders.contains(p.id),
+                              onTap: () => _select(p.id),
+                            ),
+                          ),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
           ),
-          Positioned(
-            left: 12,
-            right: 12,
-            top: 12,
-            child: Align(
-              alignment: AlignmentDirectional.topStart,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 460),
-                child: _SearchPanel(
-                  key: widget.tourKeys?.search,
-                  controller: _search,
-                  focus: _searchFocus,
-                  filter: _filter,
-                  graph: g,
-                  matches: matches,
-                  cursor: _cursor,
+          // What the lines mean: top-left on wide screens, a small foldable key on phones.
+          if (frame)
+            const PositionedDirectional(start: 16, top: 16, child: TreeLegend())
+          else
+            const PositionedDirectional(end: 12, bottom: 16, child: TreeLegend(foldable: true)),
+          if (!frame)
+            Positioned(
+              left: 12,
+              right: 12,
+              top: 12,
+              child: Align(
+                alignment: AlignmentDirectional.topStart,
+                child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 460), child: search),
+              ),
+            ),
+          if (!_scope.isEveryone)
+            Positioned(
+              left: 0,
+              right: 0,
+              top: frame ? 16 : 76,
+              child: Center(
+                child: _ScopeBanner(
+                  familyId: widget.family.id,
+                  graph: full,
+                  scope: _scope,
                   me: me,
-                  onQuery: (q) => setState(() {
-                    _filter = _filter.copyWith(query: q);
-                    _cursor = -1;
-                  }),
-                  onPick: _pickResult,
-                  onStep: _step,
-                  onFilters: _openFilters,
-                  onClear: _clearFilter,
+                  count: g.people.length,
+                  onEdit: _openScope,
+                  onClear: () => _setScope(TreeScope.everyone),
                 ),
               ),
             ),
-          ),
           PositionedDirectional(
             start: 16,
             bottom: 16,
@@ -469,27 +580,43 @@ class _TreeCanvasState extends ConsumerState<_TreeCanvas> {
               onZoomIn: () => _zoom(1.25),
               onZoomOut: () => _zoom(0.8),
               onFit: _fit,
-              onPrint: () => showPrintTree(context, family: widget.family, graph: g),
-              onMe: me == null ? null : () => _select(me),
+              onPrint: () => showPrintTree(context,
+                  family: widget.family, graph: widget.graph, scope: _scope, me: widget.family.myPersonId),
+              onMe: me == null || !g.byId.containsKey(me) ? null : () => _select(me),
             ),
           ),
-          // What the dashed lines mean, only when this family has any.
-          if (_layout.raisedLinks.isNotEmpty || _layout.marriages.any((m) => m.dashed))
-            PositionedDirectional(
-              end: 16,
-              bottom: 16,
-              child: _Legend(
-                divorced: _layout.marriages.any((m) => m.dashed),
-                raised: _layout.raisedLinks.isNotEmpty,
-              ),
-            ),
         ],
       );
 
-      if (!_wide || _selected == null || g.byId[_selected] == null) return canvas;
+      // Wide screens: the top bar over the canvas; the search box floats over the bar so its
+      // suggestions can drop down over the tree.
+      final searchLeft = _TreeTopBar.searchStart;
+      final searchWidth = (constraints.maxWidth - searchLeft - _TreeTopBar.endWidth).clamp(260.0, 680.0);
+      final area = !frame
+          ? canvas
+          : Stack(children: [
+              Positioned.fill(top: topBar, child: canvas),
+              Positioned(
+                left: 0,
+                right: 0,
+                top: 0,
+                height: topBar,
+                child: _TreeTopBar(
+                  family: widget.family,
+                  graph: full,
+                  scope: _scope,
+                  onScope: _openScope,
+                  onShowDetails: widget.onShowDetails,
+                  searchWidth: searchWidth,
+                ),
+              ),
+              PositionedDirectional(start: searchLeft, top: 24, width: searchWidth, child: search),
+            ]);
+
+      if (!_wide || _selected == null || full.byId[_selected] == null) return area;
 
       return Row(children: [
-        Expanded(child: canvas),
+        Expanded(child: area),
         Container(
           width: _panelWidth,
           decoration: BoxDecoration(
@@ -498,20 +625,267 @@ class _TreeCanvasState extends ConsumerState<_TreeCanvas> {
           ),
           child: PersonDetails(
             family: widget.family,
-            graph: g,
-            person: g.byId[_selected]!,
-            onSelect: _select,
-            onEdit: widget.family.canEditTree ? () => _openForm(edit: g.byId[_selected]) : null,
+            graph: full,
+            person: full.byId[_selected]!,
+            onSelect: (id) => g.byId.containsKey(id) ? _select(id) : setState(() => _selected = id),
+            onEdit: widget.family.canEditTree ? () => _openForm(edit: full.byId[_selected]) : null,
             onAddRelative: widget.family.canEditTree
-                ? (type) => _openForm(anchor: g.byId[_selected], relative: type)
+                ? (type) => _openForm(anchor: full.byId[_selected], relative: type)
                 : null,
-            onThisIsMe: _claimAction(g.byId[_selected]!),
-            onInvite: _inviteAction(g.byId[_selected]!),
+            onThisIsMe: _claimAction(full.byId[_selected]!),
+            onInvite: _inviteAction(full.byId[_selected]!),
             onClose: () => setState(() => _selected = null),
           ),
         ),
       ]);
     });
+  }
+}
+
+/// The tree picture behind the cards (TREE_REDESIGN.md section 3): as tall as the tree, up to
+/// 1.9 × as wide as tall, centred, faint. Multiplying the picture with the flat canvas colour
+/// and drawing it at 26 % gives the same result as a multiply blend at 26 % over the canvas.
+class _TreeBackground extends StatelessWidget {
+  const _TreeBackground({required this.size, required this.dark});
+
+  final Size size;
+  final bool dark;
+
+  @override
+  Widget build(BuildContext context) {
+    final h = size.height;
+    final w = math.max(0.0, math.min(size.width - 80, h * 1.9));
+    return Positioned(
+      left: (size.width - w) / 2,
+      top: 0,
+      width: w,
+      height: h,
+      child: IgnorePointer(
+        child: ExcludeSemantics(
+          child: Opacity(
+            opacity: dark ? 0.12 : 0.26,
+            child: Image.asset(
+              'assets/tree/tree_background.png',
+              fit: BoxFit.fill,
+              color: dark ? null : TreeColors.canvas,
+              colorBlendMode: dark ? null : BlendMode.multiply,
+              filterQuality: FilterQuality.medium,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// "1st marriage" over a founder's wife (or husband), on the marriage's colour.
+class _MarriagePill extends StatelessWidget {
+  const _MarriagePill({required this.order});
+
+  final int order;
+
+  static String label(BuildContext context, int order) => switch (order) {
+        1 => context.l10n.legend1st,
+        2 => context.l10n.legend2nd,
+        3 => context.l10n.legend3rd,
+        4 => context.l10n.legend4th,
+        _ => context.l10n.legendNth(order),
+      };
+
+  @override
+  Widget build(BuildContext context) => Center(
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+          decoration: BoxDecoration(color: TreeColors.marriage(order), borderRadius: BorderRadius.circular(10)),
+          child: Text(label(context, order),
+              maxLines: 1,
+              style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w600)),
+        ),
+      );
+}
+
+/// Over the tree when it shows part of the family: what it shows, how many, edit or show all.
+/// For two people, the relationship word too ("Dayo is Deji's cousin").
+class _ScopeBanner extends ConsumerWidget {
+  const _ScopeBanner({
+    required this.familyId,
+    required this.graph,
+    required this.scope,
+    required this.me,
+    required this.count,
+    required this.onEdit,
+    required this.onClear,
+  });
+
+  final String familyId;
+  final FamilyGraphData graph;
+  final TreeScope scope;
+  final String? me;
+  final int count;
+  final VoidCallback onEdit;
+  final VoidCallback onClear;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final pair = scope.kind == ScopeKind.connection && scope.people.length == 2 ? scope.people.toList() : null;
+    return Material(
+      color: Theme.of(context).colorScheme.surface,
+      elevation: 3,
+      borderRadius: BorderRadius.circular(22),
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 6, 4, 6),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          const Icon(Icons.filter_center_focus, size: 18, color: TreeColors.indigo),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(ScopePicker.describe(context, graph, scope, me: me),
+                  maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600)),
+              if (pair != null)
+                FutureBuilder<Kinship>(
+                  future: ref.read(apiProvider).kinship(familyId, pair[0], pair[1]),
+                  builder: (context, snap) {
+                    final k = snap.data;
+                    if (k == null || !k.related) return Text(context.l10n.scopeShowing(count),
+                        style: const TextStyle(fontSize: 12, color: IranColors.muted));
+                    return Text(
+                      context.l10n.scopeKinship(
+                          graph.byId[pair[0]]?.displayName ?? '', graph.byId[pair[1]]?.displayName ?? '', k.label),
+                      maxLines: 2,
+                      style: const TextStyle(fontSize: 12, color: IranColors.muted),
+                    );
+                  },
+                )
+              else
+                Text(context.l10n.scopeShowing(count), style: const TextStyle(fontSize: 12, color: IranColors.muted)),
+            ]),
+          ),
+          IconButton(tooltip: context.l10n.scopeButton, onPressed: onEdit, icon: const Icon(Icons.edit_outlined, size: 20)),
+          IconButton(tooltip: context.l10n.scopeShowAll, onPressed: onClear, icon: const Icon(Icons.close, size: 20)),
+        ]),
+      ),
+    );
+  }
+}
+
+/// Wide screens: the family's logo, name and numbers, then (over it) the search box, then
+/// "who's on the tree", language, ⓘ and the user's initials.
+class _TreeTopBar extends ConsumerWidget {
+  const _TreeTopBar({
+    required this.family,
+    required this.graph,
+    required this.scope,
+    required this.onScope,
+    required this.onShowDetails,
+    required this.searchWidth,
+  });
+
+  final MyFamily family;
+  final FamilyGraphData graph;
+  final TreeScope scope;
+  final VoidCallback onScope;
+  final VoidCallback? onShowDetails;
+  final double searchWidth;
+
+  /// Where the search box starts: 28 padding + 52 logo + 16 + 300 title + 16.
+  static const searchStart = 412.0;
+
+  /// Room kept on the right for the scope, language, ⓘ and avatar buttons.
+  static const endWidth = 470.0;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final user = ref.watch(authProvider).valueOrNull;
+    final locale = ref.watch(localeProvider);
+    final language = appLanguages.where((l) => l.code == (locale?.languageCode ?? Localizations.localeOf(context).languageCode));
+    final generations = graph.generations;
+    final subtitle = [
+      if (family.originLocation != null) family.originLocation!,
+      context.l10n.treeGenerationCount(generations),
+      context.l10n.treePeopleCount(graph.people.length),
+    ].join(' · ');
+    final outline = Theme.of(context).brightness == Brightness.dark
+        ? Theme.of(context).colorScheme.outlineVariant
+        : TreeColors.searchBorder;
+    final initials = (user?.displayName ?? '?')
+        .split(' ')
+        .where((w) => w.isNotEmpty)
+        .take(2)
+        .map((w) => w[0].toUpperCase())
+        .join();
+
+    return Padding(
+      padding: const EdgeInsetsDirectional.symmetric(horizontal: 28),
+      child: Row(children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(14),
+          child: FamilyLogo(url: family.logoUrl, size: 52),
+        ),
+        const SizedBox(width: 16),
+        SizedBox(
+          width: 300,
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(context.l10n.familyTreeTitle(family.name),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 2),
+            Text(subtitle,
+                maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, color: TreeColors.dates)),
+          ]),
+        ),
+        const SizedBox(width: 16),
+        SizedBox(width: searchWidth), // the search box is drawn over this space
+        const Spacer(),
+        Tooltip(
+          message: context.l10n.scopeButton,
+          child: OutlinedButton.icon(
+            onPressed: onScope,
+            icon: const Icon(Icons.filter_center_focus, size: 18),
+            label: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 150),
+              child: Text(ScopePicker.describe(context, graph, scope, me: family.myPersonId),
+                  overflow: TextOverflow.ellipsis),
+            ),
+            style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48), side: BorderSide(color: outline)),
+          ),
+        ),
+        const SizedBox(width: 8),
+        PopupMenuButton<String>(
+          tooltip: context.l10n.language,
+          onSelected: (code) => ref.read(localeProvider.notifier).set(code),
+          itemBuilder: (_) => [for (final l in appLanguages) PopupMenuItem(value: l.code, child: Text(l.name))],
+          child: Container(
+            height: 48,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: outline),
+              color: Theme.of(context).colorScheme.surface,
+            ),
+            alignment: Alignment.center,
+            child: Text('${language.isEmpty ? 'English' : language.first.name} ▾',
+                style: const TextStyle(fontWeight: FontWeight.w500)),
+          ),
+        ),
+        const SizedBox(width: 8),
+        IconButton.outlined(
+          tooltip: context.l10n.familyDetails,
+          onPressed: onShowDetails,
+          style: IconButton.styleFrom(minimumSize: const Size(48, 48), side: BorderSide(color: outline)),
+          icon: const Icon(Icons.info_outline),
+        ),
+        const SizedBox(width: 8),
+        Tooltip(
+          message: user?.displayName ?? '',
+          child: CircleAvatar(
+            radius: 24,
+            backgroundColor: TreeColors.indigo,
+            child: Text(initials, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+          ),
+        ),
+      ]),
+    );
   }
 }
 
@@ -549,8 +923,10 @@ class _Controls extends StatelessWidget {
   }
 }
 
-/// Draws partner lines (ochre) and parent → children connectors (grey) behind the cards.
-/// Dashed: a marriage that ended in divorce, or an adoptive/foster parent link (indigo).
+/// Draws the lines behind the cards (TREE_REDESIGN.md section 5):
+///  - marriages 3 px in the colour of their order (1st blue, 2nd green, 3rd orange, 4th purple,
+///    an only marriage gold), dashed when divorced or separated;
+///  - parent → children 1.5 px brown-grey; adoption or fostering 2 px dashed indigo.
 class _LinesPainter extends CustomPainter {
   _LinesPainter(this.layout);
 
@@ -559,26 +935,29 @@ class _LinesPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final connector = Paint()
-      ..color = IranColors.connector
-      ..strokeWidth = 2
+      ..color = TreeColors.connector
+      ..strokeWidth = 1.5
       ..style = PaintingStyle.stroke;
     for (final line in layout.connectors) {
       _draw(canvas, line, connector);
     }
     final raised = Paint()
-      ..color = const Color(0xFF5B6BB5) // mid indigo: readable on light and dark
+      ..color = TreeColors.raised
       ..strokeWidth = 2
       ..style = PaintingStyle.stroke;
     for (final line in layout.raisedLinks) {
       _draw(canvas, line, raised);
     }
-    final marriage = Paint()
-      ..color = IranColors.ochreText
-      ..strokeWidth = 3
-      ..style = PaintingStyle.stroke
-      ..strokeJoin = StrokeJoin.round;
     for (final line in layout.marriages) {
-      _draw(canvas, line, marriage);
+      _draw(
+        canvas,
+        line,
+        Paint()
+          ..color = TreeColors.marriage(line.order)
+          ..strokeWidth = 3
+          ..style = PaintingStyle.stroke
+          ..strokeJoin = StrokeJoin.round,
+      );
     }
   }
 
@@ -606,51 +985,116 @@ class _LinesPainter extends CustomPainter {
   bool shouldRepaint(_LinesPainter old) => old.layout != layout;
 }
 
-/// A small key for the dashed lines: divorce (ochre) and adoption or fostering (indigo).
-class _Legend extends StatelessWidget {
-  const _Legend({required this.divorced, required this.raised});
+/// What the lines mean (TREE_REDESIGN.md section 6). On phones it folds into a small button.
+class TreeLegend extends StatefulWidget {
+  const TreeLegend({super.key, this.foldable = false});
 
-  final bool divorced;
-  final bool raised;
+  final bool foldable;
+
+  @override
+  State<TreeLegend> createState() => _TreeLegendState();
+}
+
+class _TreeLegendState extends State<TreeLegend> {
+  late bool _open = !widget.foldable;
 
   @override
   Widget build(BuildContext context) {
-    Widget row(Color color, String label) => Row(mainAxisSize: MainAxisSize.min, children: [
-          CustomPaint(size: const Size(22, 8), painter: _DashSample(color)),
-          const SizedBox(width: 6),
-          Text(label, style: const TextStyle(fontSize: 12)),
-        ]);
-    return Card(
-      margin: EdgeInsets.zero,
+    final l = context.l10n;
+    final text = Theme.of(context).brightness == Brightness.dark ? Colors.white70 : const Color(0xFF3A3842);
+    Widget row(Widget sample, String label) => Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            SizedBox(width: 20, child: Center(child: sample)),
+            const SizedBox(width: 9),
+            Text(label, style: TextStyle(fontSize: 12.5, color: text)),
+          ]),
+        );
+    Widget line(Color c, {bool dashed = false, double width = 3}) =>
+        CustomPaint(size: const Size(18, 4), painter: _LineSample(c, dashed: dashed, width: width));
+
+    if (!_open) {
+      return Material(
+        color: Theme.of(context).colorScheme.surface,
+        elevation: 2,
+        borderRadius: BorderRadius.circular(20),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: () => setState(() => _open = true),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              for (final c in [...TreeColors.marriages.take(3), TreeColors.onlyMarriage])
+                Padding(padding: const EdgeInsetsDirectional.only(end: 3), child: line(c)),
+              const SizedBox(width: 6),
+              Text(l.legendShow, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
+            ]),
+          ),
+        ),
+      );
+    }
+
+    return Material(
+      color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.95),
+      elevation: widget.foldable ? 2 : 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(
+            color: Theme.of(context).brightness == Brightness.dark
+                ? TreeColors.cardBorderDark
+                : TreeColors.cardBorder),
+      ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-          if (divorced) row(IranColors.ochreText, context.l10n.legendDivorced),
-          if (divorced && raised) const SizedBox(height: 4),
-          if (raised) row(const Color(0xFF5B6BB5), context.l10n.legendRaised),
+          Row(mainAxisSize: MainAxisSize.min, children: [
+            Text(l.legendTitle, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+            if (widget.foldable) ...[
+              const SizedBox(width: 24),
+              InkWell(
+                onTap: () => setState(() => _open = false),
+                child: const Icon(Icons.close, size: 16),
+              ),
+            ],
+          ]),
+          row(line(TreeColors.marriages[0]), l.legend1st),
+          row(line(TreeColors.marriages[1]), l.legend2nd),
+          row(line(TreeColors.marriages[2]), l.legend3rd),
+          row(line(TreeColors.marriages[3]), l.legend4th),
+          row(line(TreeColors.onlyMarriage), l.legendOnly),
+          row(line(TreeColors.connector, dashed: true), l.legendDivorced),
+          row(line(TreeColors.raised, dashed: true, width: 2), l.legendRaised),
+          row(PassedOnCross(color: text, size: 12), l.legendPassedOn),
         ]),
       ),
     );
   }
 }
 
-class _DashSample extends CustomPainter {
-  _DashSample(this.color);
+class _LineSample extends CustomPainter {
+  _LineSample(this.color, {this.dashed = false, this.width = 3});
 
   final Color color;
+  final bool dashed;
+  final double width;
 
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
       ..color = color
-      ..strokeWidth = 2.5;
-    for (var x = 0.0; x < size.width; x += 9) {
-      canvas.drawLine(Offset(x, size.height / 2), Offset(math.min(x + 5, size.width), size.height / 2), paint);
+      ..strokeWidth = width;
+    final y = size.height / 2;
+    if (!dashed) {
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
+      return;
+    }
+    for (var x = 0.0; x < size.width; x += 8) {
+      canvas.drawLine(Offset(x, y), Offset(math.min(x + 5, size.width), y), paint);
     }
   }
 
   @override
-  bool shouldRepaint(_DashSample old) => old.color != color;
+  bool shouldRepaint(_LineSample old) => old.color != color || old.dashed != dashed;
 }
 
 /// The search box over the tree: suggestions while typing, then "3 of 7 ‹ ›" to hop between matches.
@@ -669,7 +1113,17 @@ class _SearchPanel extends StatelessWidget {
     required this.onStep,
     required this.onFilters,
     required this.onClear,
+    this.onScope,
+    this.scopeActive = false,
+    this.pill = false,
   });
+
+  /// Phones: "who's on the tree" button inside the search box.
+  final VoidCallback? onScope;
+  final bool scopeActive;
+
+  /// Wide screens: the white pill of the top bar, with the filter button in a round chip.
+  final bool pill;
 
   final TextEditingController controller;
   final FocusNode focus;
@@ -691,11 +1145,16 @@ class _SearchPanel extends StatelessWidget {
 
     // TextFieldTapRegion: tapping a suggestion counts as "inside" the search box, so on web
     // and desktop the field doesn't lose focus (and hide the list) before the tap lands.
+    final dark = Theme.of(context).brightness == Brightness.dark;
     return TextFieldTapRegion(
       child: Material(
       color: scheme.surface,
-      elevation: 3,
-      borderRadius: BorderRadius.circular(14),
+      elevation: pill ? 2 : 3,
+      shadowColor: pill ? const Color(0x22281E0A) : null,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(pill ? 24 : 14),
+        side: pill ? BorderSide(color: dark ? scheme.outlineVariant : TreeColors.searchBorder) : BorderSide.none,
+      ),
       clipBehavior: Clip.antiAlias,
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
@@ -723,14 +1182,38 @@ class _SearchPanel extends StatelessWidget {
           ),
           if (filter.isActive)
             IconButton(tooltip: context.l10n.clearSearch, onPressed: onClear, icon: const Icon(Icons.close)),
+          if (onScope != null)
+            Badge(
+              isLabelVisible: scopeActive,
+              smallSize: 8,
+              backgroundColor: IranColors.ochre,
+              child: IconButton(
+                  tooltip: context.l10n.scopeButton,
+                  onPressed: onScope,
+                  icon: const Icon(Icons.filter_center_focus)),
+            ),
           Badge(
             isLabelVisible: filter.chipCount > 0,
             label: Text('${filter.chipCount}'),
             backgroundColor: IranColors.ochre,
             textColor: IranColors.ink,
-            child: IconButton(tooltip: context.l10n.filters, onPressed: onFilters, icon: const Icon(Icons.tune)),
+            child: pill
+                ? Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: IconButton(
+                      tooltip: context.l10n.filters,
+                      onPressed: onFilters,
+                      style: IconButton.styleFrom(
+                        backgroundColor: dark ? scheme.surfaceContainerHighest : TreeColors.filterButton,
+                        fixedSize: const Size(40, 40),
+                        minimumSize: const Size(40, 40),
+                      ),
+                      icon: Icon(Icons.tune, size: 18, color: dark ? null : TreeColors.indigo),
+                    ),
+                  )
+                : IconButton(tooltip: context.l10n.filters, onPressed: onFilters, icon: const Icon(Icons.tune)),
           ),
-          const SizedBox(width: 4),
+          SizedBox(width: pill ? 6 : 4),
         ]),
         if (focus.hasFocus && filter.hasQuery && m != null) ...[
           const Divider(height: 1),

@@ -65,6 +65,12 @@ void main() {
       expect(bookReaders(custom), isNull);
     });
 
+    test('a connection book holds only the people that link the chosen ones, and whole-family memories', () {
+      const link = BookOptions(audience: BookAudience.connection, chosenPeople: {'dayo', 'deji'});
+      expect(bookPeople(g, link), {'dayo', 'femi', 'pa', 'deji'});
+      expect(bookReaders(link), isNull); // so a private memory never goes in
+    });
+
     test('the plan of a household book has chapters only for the household', () {
       final small = onlyPeople(g, {'femi', 'ngozi', 'dayo', 'toyin'});
       final plan = BookPlan.build(small, [memory('dayo graduates', about: ['dayo']), memory('pa', about: ['pa'])],

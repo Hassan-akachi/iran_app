@@ -1331,5 +1331,129 @@
   "tagsAreNotAccess": "Tagging someone says who the memory is about. It doesn't share it with them.",
   "chooseViewers": "Choose at least one person who can see this memory.",
   "claimProfileFirst": "Choose whose household this is: you haven't said which person on the tree is you yet.",
-  "changeWhoCanSee": "Who can see this"
+  "changeWhoCanSee": "Who can see this",
+  "appTagline": "Your family’s lineage, memories and history",
+  "navFamilyTree": "Family tree",
+  "navMigrationMap": "Migration map",
+  "navFamilyBook": "Family book",
+  "navSettings": "Settings",
+  "backToFamilies": "Back to your families",
+  "youBadge": "You",
+  "familyTreeTitle": "{name} family tree",
+  "@familyTreeTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "treeGenerationCount": "{count, plural, =1{1 generation} other{{count} generations}}",
+  "@treeGenerationCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "treePeopleCount": "{count, plural, =1{1 person} other{{count} people}}",
+  "@treePeopleCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "legendTitle": "Marriage lines",
+  "legend1st": "1st marriage",
+  "legend2nd": "2nd marriage",
+  "legend3rd": "3rd marriage",
+  "legend4th": "4th marriage",
+  "legendNth": "Marriage {n}",
+  "@legendNth": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "legendOnly": "Only marriage",
+  "legendPassedOn": "Passed on",
+  "legendShow": "Marriage lines",
+  "scopeTitle": "Who’s on the tree?",
+  "scopeButton": "Who’s on the tree",
+  "scopeEveryone": "Whole family",
+  "scopeNuclear": "Nuclear family",
+  "scopeExtended": "Extended family",
+  "scopeConnection": "Connection",
+  "scopeCustom": "Custom selection",
+  "scopeEveryoneHint": "Everyone on the family tree.",
+  "scopeNuclearHint": "One household: a person, their current husband or wife (or wives) and their children.",
+  "scopeExtendedHint": "The household, plus their parents, brothers and sisters.",
+  "scopeConnectionHint": "Pick two or more people: only the relatives that link them are shown.",
+  "scopeCustomHint": "Pick people, whole generations or a branch: only those appear.",
+  "scopePeople": "People",
+  "scopeGenerations": "Generations",
+  "scopeGenerationN": "Generation {n}",
+  "@scopeGenerationN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "scopeBranch": "A branch",
+  "scopeBranchHint": "A person, everyone descended from them, and the partners who married in",
+  "scopeNoBranch": "No branch",
+  "scopeSearchPeople": "Search people",
+  "scopeShowing": "{count, plural, =1{1 person on the tree} other{{count} people on the tree}}",
+  "@scopeShowing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "scopeShow": "Show",
+  "scopeShowAll": "Show the whole family",
+  "scopeHouseholdOf": "{name}’s household",
+  "@scopeHouseholdOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "scopeExtendedOf": "{name}’s extended family",
+  "@scopeExtendedOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "scopeConnectionOf": "How {names} are related",
+  "@scopeConnectionOf": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "scopePickTwo": "Pick at least two people.",
+  "scopePickSomething": "Pick people, a generation or a branch.",
+  "scopeKinship": "{from} is {to}’s {word}",
+  "@scopeKinship": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "printWho": "Who’s on the poster?"
 }

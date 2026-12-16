@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import '../tree/scope_picker.dart' show PeoplePicker;
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -143,6 +144,7 @@ class _BookSheetState extends State<_BookSheet> {
   String? get _problem => switch (_audience) {
         BookAudience.nuclear || BookAudience.extended when _anchor == null => 'Choose whose household the book is for.',
         BookAudience.people when _people.isEmpty => 'Choose at least one person the book is for.',
+        BookAudience.connection when _people.length < 2 => 'Choose at least two people to connect.',
         BookAudience.custom when _people.isEmpty && _generations.isEmpty && _branch == null =>
           'Choose a generation, a branch or some people.',
         _ => null,
@@ -152,14 +154,14 @@ class _BookSheetState extends State<_BookSheet> {
     final g = widget.graph;
     final people = g?.people ?? const <Person>[];
     final muted = Theme.of(context).textTheme.bodySmall;
-    Widget peopleChips() => Wrap(spacing: 6, runSpacing: 6, children: [
-          for (final p in people)
-            FilterChip(
-              label: Text(p.displayName),
-              selected: _people.contains(p.id),
-              onSelected: (on) => setState(() => on ? _people.add(p.id) : _people.remove(p.id)),
-            ),
-        ]);
+    // Searchable, so it still works for a family of hundreds.
+    Widget peopleChips() => PeoplePicker(
+          people: [...people]..sort((a, b) => a.displayName.compareTo(b.displayName)),
+          selected: _people,
+          onChanged: (ids) => setState(() => _people
+            ..clear()
+            ..addAll(ids)),
+        );
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       const Text('Who is this book for?', style: TextStyle(fontWeight: FontWeight.w600)),
       const SizedBox(height: 8),
@@ -190,7 +192,10 @@ class _BookSheetState extends State<_BookSheet> {
           onChanged: (v) => setState(() => _anchor = v),
         ),
       ],
-      if (_audience == BookAudience.people) ...[const SizedBox(height: 8), peopleChips()],
+      if (_audience == BookAudience.people || _audience == BookAudience.connection) ...[
+        const SizedBox(height: 8),
+        peopleChips(),
+      ],
       if (_audience == BookAudience.custom && g != null) ...[
         const SizedBox(height: 8),
         Text('Generations', style: muted),

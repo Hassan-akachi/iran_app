@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme.dart';
 import '../../data/models.dart';
@@ -15,10 +16,15 @@ import 'gedcom_screen.dart';
 import 'invite_sheet.dart';
 import '../book/legacy_book.dart';
 import '../dues/dues_screen.dart';
+import '../../core/iran_logo.dart';
+import '../../data/providers.dart';
+import '../health/health_screen.dart';
+import '../settings/settings_screen.dart';
+import '../tree/tree_style.dart';
 import '../../l10n/l10n.dart';
 
 /// Inside one family: the Tree, Memories and Calendar tabs, and the family's details.
-class FamilyHomeScreen extends StatefulWidget {
+class FamilyHomeScreen extends ConsumerStatefulWidget {
   const FamilyHomeScreen({super.key, required this.family, this.initialTab = 0});
 
   final MyFamily family;
@@ -29,10 +35,10 @@ class FamilyHomeScreen extends StatefulWidget {
   static const calendarTab = 2;
 
   @override
-  State<FamilyHomeScreen> createState() => _FamilyHomeScreenState();
+  ConsumerState<FamilyHomeScreen> createState() => _FamilyHomeScreenState();
 }
 
-class _FamilyHomeScreenState extends State<FamilyHomeScreen> {
+class _FamilyHomeScreenState extends ConsumerState<FamilyHomeScreen> {
   late int _tab = widget.initialTab;
   late final Set<int> _visited = {widget.initialTab};
   late MyFamily _family = widget.family;
@@ -190,6 +196,20 @@ class _FamilyHomeScreenState extends State<FamilyHomeScreen> {
     ], onDone: () => TourMemory.markSeen(TourMemory.treeTour));
   }
 
+  /// Health history from the sidebar: my own record (it needs "This is me" first).
+  Future<void> _openMyHealth() async {
+    final me = _family.myPersonId;
+    final messenger = ScaffoldMessenger.of(context);
+    if (me == null) {
+      messenger.showSnackBar(SnackBar(content: Text(context.l10n.claimProfileFirst)));
+      return;
+    }
+    final graph = await ref.read(graphProvider(_family.id).future);
+    final person = graph.byId[me];
+    if (person == null || !mounted) return;
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => HealthScreen(family: _family, person: person)));
+  }
+
   static String _navLabel(BuildContext context, String key) => switch (key) {
         'Tree' => context.l10n.navTree,
         'Memories' => context.l10n.navMemories,
@@ -208,7 +228,11 @@ class _FamilyHomeScreenState extends State<FamilyHomeScreen> {
   Widget build(BuildContext context) {
     // Wide screens (web, tablets, desktop): a side rail instead of a bottom bar, so the tree gets
     // the full height and the layout reads like a desktop app rather than a stretched phone.
-    final wide = MediaQuery.sizeOf(context).width >= 900;
+    final width = MediaQuery.sizeOf(context).width;
+    final wide = width >= 900;
+    // Very wide (web at 1100 px and more): the redesign's indigo sidebar, and the tree draws its
+    // own top bar. Phones and tablets keep the bottom bar or the rail.
+    final sidebar = width >= 1100;
     final pages = IndexedStack(
       // IndexedStack keeps every tab alive, so the tree keeps its zoom when you switch back.
       index: _tab,
@@ -218,6 +242,8 @@ class _FamilyHomeScreenState extends State<FamilyHomeScreen> {
           tourKeys: _tourKeys,
           onReady: _maybeTour,
           onFamilyChanged: (f) => setState(() => _family = f),
+          wideFrame: sidebar,
+          onShowDetails: _showDetails,
         ),
         MemoriesScreen(family: _family),
         CalendarScreen(family: _family),
@@ -225,6 +251,48 @@ class _FamilyHomeScreenState extends State<FamilyHomeScreen> {
         _visited.contains(3) ? MapScreen(family: _family) : const SizedBox.shrink(),
       ],
     );
+
+    if (sidebar) {
+      return Scaffold(
+        // The tree has its own top bar; the other tabs keep a slim title bar.
+        appBar: _tab == 0
+            ? null
+            : AppBar(
+                automaticallyImplyLeading: false,
+                title: Text(_family.name, overflow: TextOverflow.ellipsis),
+                actions: [
+                  IconButton(
+                    tooltip: context.l10n.familyDetails,
+                    onPressed: _showDetails,
+                    icon: const Icon(Icons.info_outline),
+                  ),
+                  const SizedBox(width: 8),
+                ],
+              ),
+        body: Row(children: [
+          _Sidebar(
+            key: _navKey,
+            selected: _tab,
+            canInvite: _family.canManage,
+            onTab: (i) => setState(() {
+              _tab = i;
+              _visited.add(i);
+            }),
+            onHealth: _openMyHealth,
+            onDues: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => DuesScreen(family: _family))),
+            onBook: () => showFamilyBook(context, _family),
+            onSettings: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SettingsScreen())),
+            onInvite: () => showInviteSheet(context, family: _family),
+            onBack: () => Navigator.of(context).maybePop(),
+            onLogout: () {
+              Navigator.of(context).popUntil((r) => r.isFirst);
+              ref.read(authProvider.notifier).logout();
+            },
+          ),
+          Expanded(child: pages),
+        ]),
+      );
+    }
 
     return Scaffold(
       appBar: AppBar(
@@ -277,6 +345,136 @@ class _FamilyHomeScreenState extends State<FamilyHomeScreen> {
                   NavigationDestination(icon: Icon(icon), selectedIcon: Icon(selected), label: _navLabel(context, label)),
               ],
             ),
+    );
+  }
+}
+
+/// The redesign's left sidebar on wide screens (TREE_REDESIGN.md section 2): the Ìran logo and
+/// tagline, eight items, then "+ Invite a relative" and "Log out".
+class _Sidebar extends StatelessWidget {
+  const _Sidebar({
+    super.key,
+    required this.selected,
+    required this.canInvite,
+    required this.onTab,
+    required this.onHealth,
+    required this.onDues,
+    required this.onBook,
+    required this.onSettings,
+    required this.onInvite,
+    required this.onBack,
+    required this.onLogout,
+  });
+
+  final int selected;
+  final bool canInvite;
+  final ValueChanged<int> onTab;
+  final VoidCallback onHealth;
+  final VoidCallback onDues;
+  final VoidCallback onBook;
+  final VoidCallback onSettings;
+  final VoidCallback onInvite;
+  final VoidCallback onBack;
+  final VoidCallback onLogout;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final items = <(IconData, String, VoidCallback, bool)>[
+      (Icons.account_tree_outlined, l.navFamilyTree, () => onTab(0), selected == 0),
+      (Icons.photo_library_outlined, l.navMemories, () => onTab(1), selected == 1),
+      (Icons.calendar_month_outlined, l.navCalendar, () => onTab(2), selected == 2),
+      (Icons.public_outlined, l.navMigrationMap, () => onTab(3), selected == 3),
+      (Icons.medical_services_outlined, l.healthHistory, onHealth, false),
+      (Icons.savings_outlined, l.familyDues, onDues, false),
+      (Icons.menu_book_outlined, l.navFamilyBook, onBook, false),
+      (Icons.settings_outlined, l.navSettings, onSettings, false),
+    ];
+    return Container(
+      width: 240,
+      color: TreeColors.indigo,
+      padding: const EdgeInsets.fromLTRB(16, 26, 16, 20),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Tooltip(
+          message: l.backToFamilies,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(16),
+            onTap: onBack,
+            child: Column(children: [
+              Container(
+                width: 64,
+                height: 64,
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
+                child: const IranLogo(size: 44),
+              ),
+              const SizedBox(height: 10),
+              const Text('Ìran', style: TextStyle(fontSize: 30, fontWeight: FontWeight.w700, color: Colors.white, height: 1)),
+              const SizedBox(height: 8),
+              Text(l.appTagline,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 12.5, color: TreeColors.tagline, height: 1.4)),
+            ]),
+          ),
+        ),
+        const SizedBox(height: 26),
+        for (final (icon, label, onTap, on) in items)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: Material(
+              color: on ? TreeColors.gold : Colors.transparent,
+              borderRadius: BorderRadius.circular(12),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: onTap,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 46),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    child: Row(children: [
+                      Icon(icon, size: 20, color: on ? TreeColors.indigo : TreeColors.sidebarText),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(label,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: on ? FontWeight.w600 : FontWeight.w500,
+                              color: on ? TreeColors.indigo : TreeColors.sidebarText,
+                            )),
+                      ),
+                    ]),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        const Spacer(),
+        if (canInvite)
+          FilledButton(
+            onPressed: onInvite,
+            style: FilledButton.styleFrom(
+              backgroundColor: TreeColors.gold,
+              foregroundColor: TreeColors.indigo,
+              minimumSize: const Size.fromHeight(46),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              textStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+            ),
+            child: Text('+ ${l.inviteRelative}'),
+          ),
+        const SizedBox(height: 8),
+        TextButton.icon(
+          onPressed: onLogout,
+          style: TextButton.styleFrom(
+            foregroundColor: TreeColors.sidebarText,
+            alignment: AlignmentDirectional.centerStart,
+            minimumSize: const Size.fromHeight(44),
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+          ),
+          icon: const Icon(Icons.logout, size: 18),
+          label: Text(l.logOut, style: const TextStyle(fontSize: 15)),
+        ),
+      ]),
     );
   }
 }
