@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import 'theme.dart';
 
 /// The opening animation (about 2 seconds):
@@ -12,13 +14,21 @@ import 'theme.dart';
 ///   5. "Ìran" and the tagline slide up and fade in
 /// It keeps pulsing gently if the app is still loading (e.g. the server is waking up).
 class AnimatedSplash extends StatefulWidget {
-  const AnimatedSplash({super.key, this.onIntroFinished, this.message});
+  const AnimatedSplash({super.key, this.onIntroFinished, this.waiting = false});
 
   /// Called once the intro (not the pulse) has finished.
   final VoidCallback? onIntroFinished;
 
-  /// Optional line under the tagline, e.g. "Waking up the server…".
-  final String? message;
+  /// Still waiting for the server: after the intro, show a spinner, and after a few seconds
+  /// say why (the free Render server sleeps and takes up to a minute to wake).
+  final bool waiting;
+
+  /// Pure, so it is unit tested: which words to show after [waited].
+  static SplashWait waitStage(Duration waited) => waited >= const Duration(seconds: 20)
+      ? SplashWait.long
+      : waited >= const Duration(seconds: 6)
+          ? SplashWait.waking
+          : SplashWait.quiet;
 
   static const introDuration = Duration(milliseconds: 2100);
 
@@ -30,19 +40,28 @@ class _AnimatedSplashState extends State<AnimatedSplash> with TickerProviderStat
   late final AnimationController _intro = AnimationController(vsync: this, duration: AnimatedSplash.introDuration);
   late final AnimationController _pulse =
       AnimationController(vsync: this, duration: const Duration(milliseconds: 1400));
+  int _seconds = 0; // since the splash appeared, counted by _tick
+  bool _introDone = false;
+  Timer? _tick;
 
   @override
   void initState() {
     super.initState();
     _intro.forward().whenComplete(() {
       if (!mounted) return;
+      setState(() => _introDone = true);
       widget.onIntroFinished?.call();
       _pulse.repeat(reverse: true);
+    });
+    // Re-check every second so the message changes while we wait.
+    _tick = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) setState(() => _seconds++);
     });
   }
 
   @override
   void dispose() {
+    _tick?.cancel();
     _intro.dispose();
     _pulse.dispose();
     super.dispose();
@@ -77,9 +96,16 @@ class _AnimatedSplashState extends State<AnimatedSplash> with TickerProviderStat
                   const SizedBox(height: 4),
                   const Text('Lineage · memories · history',
                       style: TextStyle(color: IranColors.muted, letterSpacing: 0.5)),
-                  if (widget.message != null) ...[
-                    const SizedBox(height: 16),
-                    Text(widget.message!, style: const TextStyle(color: IranColors.muted, fontSize: 13)),
+                  if (widget.waiting && _introDone) ...[
+                    const SizedBox(height: 28),
+                    const SizedBox.square(dimension: 28, child: CircularProgressIndicator(strokeWidth: 3)),
+                    if (_message(context) case final m?) ...[
+                      const SizedBox(height: 14),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 32),
+                        child: Text(m, textAlign: TextAlign.center, style: const TextStyle(color: IranColors.muted, fontSize: 13)),
+                      ),
+                    ],
                   ],
                 ]),
               ),
@@ -89,6 +115,16 @@ class _AnimatedSplashState extends State<AnimatedSplash> with TickerProviderStat
       ),
     );
   }
+}
+
+enum SplashWait { quiet, waking, long }
+
+extension on _AnimatedSplashState {
+  String? _message(BuildContext context) => switch (AnimatedSplash.waitStage(Duration(seconds: _seconds))) {
+        SplashWait.quiet => null,
+        SplashWait.waking => context.l10n.wakingServer,
+        SplashWait.long => context.l10n.wakingServerLong,
+      };
 }
 
 /// Draws the Ìrókò roots mark at a given progress t (0 → 1).

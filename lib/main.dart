@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'core/data_saver.dart';
@@ -34,22 +32,6 @@ class IranApp extends ConsumerStatefulWidget {
 class _IranAppState extends ConsumerState<IranApp> {
   /// The splash stays until BOTH its intro animation has played and we know who is logged in.
   bool _introDone = false;
-  bool _slow = false;
-  Timer? _slowTimer;
-
-  @override
-  void initState() {
-    super.initState();
-    _slowTimer = Timer(const Duration(seconds: 6), () {
-      if (mounted) setState(() => _slow = true);
-    });
-  }
-
-  @override
-  void dispose() {
-    _slowTimer?.cancel();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -58,9 +40,12 @@ class _IranAppState extends ConsumerState<IranApp> {
 
     final Widget home;
     if (showSplash) {
+      // Don't read context.l10n here: this context is ABOVE MaterialApp, where there are no
+      // translations yet. Doing so threw after 6 seconds of a slow server and turned the whole
+      // app grey. The splash picks its own words from inside the app.
       home = AnimatedSplash(
         key: const ValueKey('splash'),
-        message: _slow && auth.isLoading ? context.l10n.wakingServer : null,
+        waiting: auth.isLoading,
         onIntroFinished: () => setState(() => _introDone = true),
       );
     } else {
