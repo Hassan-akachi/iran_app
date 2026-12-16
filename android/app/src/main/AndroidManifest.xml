@@ -4,7 +4,7 @@
         <intent><action android:name="android.intent.action.VIEW" /><data android:scheme="https" /></intent>
     </queries>
     <application
-        android:label="iran"
+        android:label="Ìran"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
