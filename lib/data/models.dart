@@ -490,10 +490,14 @@ class Memory {
     required this.media,
     this.createdByName,
     required this.canEdit,
+    this.audience = 'FAMILY',
+    this.audienceAnchorId,
+    this.viewerPersonIds = const [],
+    this.canChangeAudience = false,
   });
 
   final String id;
-  final String scope; // PERSONAL, GENERATION, FAMILY
+  final String scope; // PERSONAL, GENERATION, FAMILY: what it's about
   final int? generation;
   final String title;
   final String? story;
@@ -503,6 +507,14 @@ class Memory {
   final List<MediaItem> media;
   final String? createdByName;
   final bool canEdit;
+  /// Who may SEE it: FAMILY, NUCLEAR, EXTENDED or PEOPLE (separate from who is tagged).
+  final String audience;
+  /// NUCLEAR / EXTENDED: whose household.
+  final String? audienceAnchorId;
+  /// PEOPLE: the chosen people.
+  final List<String> viewerPersonIds;
+  /// Only the writer may change who sees it.
+  final bool canChangeAudience;
 
   factory Memory.fromJson(Map<String, dynamic> j) => Memory(
         id: j['id'] as String,
@@ -516,6 +528,26 @@ class Memory {
         media: (j['media'] as List).map((x) => MediaItem.fromJson(x as Map<String, dynamic>)).toList(),
         createdByName: j['createdByName'] as String?,
         canEdit: j['canEdit'] as bool,
+        audience: (j['audience'] as String?) ?? 'FAMILY',
+        audienceAnchorId: j['audienceAnchorId'] as String?,
+        viewerPersonIds: ((j['viewerPersonIds'] as List?) ?? const []).cast<String>(),
+        canChangeAudience: (j['canChangeAudience'] as bool?) ?? false,
+      );
+}
+
+/// "Who will see this?" from GET /memories/audience-preview.
+class AudiencePreview {
+  AudiencePreview({required this.anchorPersonId, required this.members});
+
+  final String? anchorPersonId;
+  final List<({String personId, String name, bool hasAccount})> members;
+
+  factory AudiencePreview.fromJson(Map<String, dynamic> j) => AudiencePreview(
+        anchorPersonId: j['anchorPersonId'] as String?,
+        members: [
+          for (final m in (j['members'] as List).cast<Map<String, dynamic>>())
+            (personId: m['personId'] as String, name: m['name'] as String, hasAccount: m['hasAccount'] as bool),
+        ],
       );
 }
 

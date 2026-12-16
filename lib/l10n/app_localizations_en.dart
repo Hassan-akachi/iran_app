@@ -2056,4 +2056,71 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legendRaised => 'Adopted or fostered';
+
+  @override
+  String get whoCanSee => 'Who can see this?';
+
+  @override
+  String get audienceFamily => 'Entire family';
+
+  @override
+  String get audienceNuclear => 'Nuclear family';
+
+  @override
+  String get audienceExtended => 'Extended family';
+
+  @override
+  String get audiencePeople => 'Specific people';
+
+  @override
+  String get audienceFamilyHint => 'Every member of the family can see it.';
+
+  @override
+  String get audienceNuclearHint =>
+      'One household: the person, their current husband or wife (or wives) and their children.';
+
+  @override
+  String get audienceExtendedHint =>
+      'The person, their parents, children, brothers and sisters, and current husband or wife (or wives).';
+
+  @override
+  String get audiencePeopleHint =>
+      'Only the people you choose. You can always see what you added.';
+
+  @override
+  String get whoseHousehold => 'Whose household?';
+
+  @override
+  String meName(String name) {
+    return 'Me ($name)';
+  }
+
+  @override
+  String audienceWillSee(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people will see this',
+      one: '1 person will see this',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noAccountYet => 'no account yet';
+
+  @override
+  String get tagsAreNotAccess =>
+      'Tagging someone says who the memory is about. It doesn\'t share it with them.';
+
+  @override
+  String get chooseViewers =>
+      'Choose at least one person who can see this memory.';
+
+  @override
+  String get claimProfileFirst =>
+      'Choose whose household this is: you haven\'t said which person on the tree is you yet.';
+
+  @override
+  String get changeWhoCanSee => 'Who can see this';
 }

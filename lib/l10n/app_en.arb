@@ -1300,5 +1300,36 @@
     }
   },
   "legendDivorced": "Divorced or separated",
-  "legendRaised": "Adopted or fostered"
+  "legendRaised": "Adopted or fostered",
+  "whoCanSee": "Who can see this?",
+  "audienceFamily": "Entire family",
+  "audienceNuclear": "Nuclear family",
+  "audienceExtended": "Extended family",
+  "audiencePeople": "Specific people",
+  "audienceFamilyHint": "Every member of the family can see it.",
+  "audienceNuclearHint": "One household: the person, their current husband or wife (or wives) and their children.",
+  "audienceExtendedHint": "The person, their parents, children, brothers and sisters, and current husband or wife (or wives).",
+  "audiencePeopleHint": "Only the people you choose. You can always see what you added.",
+  "whoseHousehold": "Whose household?",
+  "meName": "Me ({name})",
+  "@meName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "audienceWillSee": "{count, plural, =1{1 person will see this} other{{count} people will see this}}",
+  "@audienceWillSee": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noAccountYet": "no account yet",
+  "tagsAreNotAccess": "Tagging someone says who the memory is about. It doesn't share it with them.",
+  "chooseViewers": "Choose at least one person who can see this memory.",
+  "claimProfileFirst": "Choose whose household this is: you haven't said which person on the tree is you yet.",
+  "changeWhoCanSee": "Who can see this"
 }

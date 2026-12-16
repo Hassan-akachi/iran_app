@@ -7,6 +7,8 @@ import 'package:image_picker/image_picker.dart';
 import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../data/uploader.dart';
+import 'audience.dart';
+import 'audience_picker.dart';
 import 'audio_note_player.dart';
 import 'voice_recorder.dart';
 import '../../l10n/l10n.dart';
@@ -31,6 +33,7 @@ class _AddMemoryScreenState extends ConsumerState<AddMemoryScreen> {
   int? _generation;
   DateTime? _date;
   final Set<String> _people = {};
+  AudienceChoice _audience = const AudienceChoice();
   /// Photos, videos and voice notes picked and previewed. Each is uploaded on Save; uploadedId
   /// remembers success so a second Save (after a network error) doesn't upload it again.
   final List<({PickedMedia media, String? uploadedId})> _photos = [];
@@ -175,6 +178,11 @@ class _AddMemoryScreenState extends ConsumerState<AddMemoryScreen> {
       _snack(context.l10n.tagSomeone);
       return;
     }
+    final problem = _audience.problem(myPersonId: widget.family.myPersonId);
+    if (problem != null) {
+      _snack(problem == AudienceProblem.noViewers ? context.l10n.chooseViewers : context.l10n.claimProfileFirst);
+      return;
+    }
     setState(() => _saving = true);
     try {
       final photoIds = await _uploadPhotos();
@@ -192,6 +200,7 @@ class _AddMemoryScreenState extends ConsumerState<AddMemoryScreen> {
           'media': [
             for (var i = 0; i < photoIds.length; i++) {'publicId': photoIds[i], 'kind': _photos[i].media.apiKind},
           ],
+          ..._audience.toJson(),
         },
         idempotencyKey: _idempotencyKey,
       );
@@ -385,6 +394,17 @@ class _AddMemoryScreenState extends ConsumerState<AddMemoryScreen> {
                     }),
                   ),
               ]),
+            const SizedBox(height: 20),
+            const Divider(),
+            const SizedBox(height: 8),
+            // Who can SEE it is a separate choice from who it's about (the chips above).
+            if (graph != null)
+              AudiencePicker(
+                family: widget.family,
+                people: graph.people,
+                value: _audience,
+                onChanged: (c) => setState(() => _audience = c),
+              ),
           ],
         ),
       ),

@@ -2069,4 +2069,75 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get legendRaised => 'بالتبني أو الكفالة';
+
+  @override
+  String get whoCanSee => 'من يمكنه رؤية هذه الذكرى؟';
+
+  @override
+  String get audienceFamily => 'العائلة كلها';
+
+  @override
+  String get audienceNuclear => 'الأسرة الصغيرة';
+
+  @override
+  String get audienceExtended => 'العائلة الممتدة';
+
+  @override
+  String get audiencePeople => 'أشخاص محددون';
+
+  @override
+  String get audienceFamilyHint => 'يمكن لكل أفراد العائلة رؤيتها.';
+
+  @override
+  String get audienceNuclearHint =>
+      'بيت واحد: الشخص وزوجه الحالي (أو زوجاته) وأولاده.';
+
+  @override
+  String get audienceExtendedHint =>
+      'الشخص ووالداه وأولاده وإخوته وأخواته وزوجه الحالي (أو زوجاته).';
+
+  @override
+  String get audiencePeopleHint =>
+      'فقط الأشخاص الذين تختارهم. يمكنك دائمًا رؤية ما أضفته.';
+
+  @override
+  String get whoseHousehold => 'بيت من؟';
+
+  @override
+  String meName(String name) {
+    return 'أنا ($name)';
+  }
+
+  @override
+  String audienceWillSee(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count شخص سيرون هذا',
+      many: '$count شخصًا سيرون هذا',
+      few: '$count أشخاص سيرون هذا',
+      two: 'شخصان سيريان هذا',
+      one: 'شخص واحد سيرى هذا',
+      zero: 'لن يرى أحد هذا',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noAccountYet => 'لا حساب بعد';
+
+  @override
+  String get tagsAreNotAccess =>
+      'الإشارة إلى شخص تعني أن الذكرى عنه، ولا تعني مشاركتها معه.';
+
+  @override
+  String get chooseViewers =>
+      'اختر شخصًا واحدًا على الأقل يمكنه رؤية هذه الذكرى.';
+
+  @override
+  String get claimProfileFirst =>
+      'اختر بيت من: لم تحدد بعد أي شخص في الشجرة هو أنت.';
+
+  @override
+  String get changeWhoCanSee => 'من يمكنه الرؤية';
 }

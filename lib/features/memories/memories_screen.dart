@@ -7,6 +7,8 @@ import '../../data/providers.dart';
 import 'audio_note_player.dart';
 import 'video_screen.dart';
 import 'add_memory_screen.dart';
+import 'audience.dart';
+import 'audience_picker.dart';
 import '../../l10n/l10n.dart';
 import '../../core/data_saver.dart';
 
@@ -150,7 +152,13 @@ class _MemoriesScreenState extends ConsumerState<MemoriesScreen> {
               ),
             ]),
             const SizedBox(height: 12),
-            for (final m in _items) _MemoryCard(memory: m, graph: graph),
+            for (var i = 0; i < _items.length; i++)
+              _MemoryCard(
+                memory: _items[i],
+                graph: graph,
+                family: widget.family,
+                onUpdated: (m) => setState(() => _items[i] = m),
+              ),
             if (_loading) const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator())),
             if (_error != null)
               Padding(
@@ -212,14 +220,29 @@ class _AlbumCard extends StatelessWidget {
   }
 }
 
-class _MemoryCard extends StatelessWidget {
-  const _MemoryCard({required this.memory, required this.graph});
+class _MemoryCard extends ConsumerWidget {
+  const _MemoryCard({required this.memory, required this.graph, required this.family, required this.onUpdated});
 
   final Memory memory;
   final FamilyGraphData? graph;
+  final MyFamily family;
+  final ValueChanged<Memory> onUpdated;
+
+  Future<void> _changeAudience(BuildContext context, WidgetRef ref) async {
+    if (graph == null) return;
+    final updated = await showAudienceSheet(context, ref, family: family, people: graph!.people, memory: memory);
+    if (updated != null) onUpdated(updated);
+  }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final audience = AudienceType.fromApi(memory.audience);
+    final audienceLabel = switch (audience) {
+      AudienceType.family => context.l10n.audienceFamily,
+      AudienceType.nuclear => context.l10n.audienceNuclear,
+      AudienceType.extended => context.l10n.audienceExtended,
+      AudienceType.people => context.l10n.audiencePeople,
+    };
     final badge = switch (memory.scope) {
       'FAMILY' => context.l10n.wholeFamily,
       'GENERATION' => context.l10n.genShort(memory.generation ?? 1),
@@ -245,6 +268,13 @@ class _MemoryCard extends StatelessWidget {
                 child: Text(badge,
                     style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF6B4510))),
               ),
+              // Who can see it: a lock for anything narrower than the whole family.
+              if (audience != AudienceType.family) ...[
+                const SizedBox(width: 8),
+                const Icon(Icons.lock_outline, size: 14, color: IranColors.muted),
+                const SizedBox(width: 2),
+                Text(audienceLabel, style: const TextStyle(fontSize: 11, color: IranColors.muted)),
+              ],
               const Spacer(),
               if (meta.isNotEmpty) Text(meta, style: const TextStyle(fontSize: 12, color: IranColors.muted)),
             ]),
@@ -300,9 +330,23 @@ class _MemoryCard extends StatelessWidget {
                   Chip(label: Text(name, style: const TextStyle(fontSize: 12)), visualDensity: VisualDensity.compact),
               ]),
             ],
-            if (memory.createdByName != null) ...[
+            if (memory.createdByName != null || memory.canChangeAudience) ...[
               const SizedBox(height: 8),
-              Text(context.l10n.addedBy(memory.createdByName ?? ''), style: const TextStyle(fontSize: 12, color: IranColors.muted)),
+              Row(children: [
+                if (memory.createdByName != null)
+                  Expanded(
+                    child: Text(context.l10n.addedBy(memory.createdByName ?? ''),
+                        style: const TextStyle(fontSize: 12, color: IranColors.muted)),
+                  )
+                else
+                  const Spacer(),
+                if (memory.canChangeAudience)
+                  TextButton.icon(
+                    onPressed: graph == null ? null : () => _changeAudience(context, ref),
+                    icon: const Icon(Icons.lock_person_outlined, size: 18),
+                    label: Text(context.l10n.changeWhoCanSee),
+                  ),
+              ]),
             ],
           ],
         ),

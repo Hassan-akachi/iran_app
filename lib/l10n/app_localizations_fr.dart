@@ -2072,4 +2072,72 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get legendRaised => 'Adopté ou accueilli';
+
+  @override
+  String get whoCanSee => 'Qui peut voir ce souvenir ?';
+
+  @override
+  String get audienceFamily => 'Toute la famille';
+
+  @override
+  String get audienceNuclear => 'Famille proche';
+
+  @override
+  String get audienceExtended => 'Famille élargie';
+
+  @override
+  String get audiencePeople => 'Personnes choisies';
+
+  @override
+  String get audienceFamilyHint =>
+      'Tous les membres de la famille peuvent le voir.';
+
+  @override
+  String get audienceNuclearHint =>
+      'Un foyer : la personne, son mari ou sa femme actuel(le) (ou ses épouses) et ses enfants.';
+
+  @override
+  String get audienceExtendedHint =>
+      'La personne, ses parents, ses enfants, ses frères et sœurs, et son conjoint actuel (ou ses épouses).';
+
+  @override
+  String get audiencePeopleHint =>
+      'Seulement les personnes que vous choisissez. Vous voyez toujours ce que vous avez ajouté.';
+
+  @override
+  String get whoseHousehold => 'Le foyer de qui ?';
+
+  @override
+  String meName(String name) {
+    return 'Moi ($name)';
+  }
+
+  @override
+  String audienceWillSee(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count personnes verront ce souvenir',
+      one: '1 personne verra ce souvenir',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noAccountYet => 'pas encore de compte';
+
+  @override
+  String get tagsAreNotAccess =>
+      'Identifier quelqu\'un dit de qui parle le souvenir. Cela ne le partage pas avec cette personne.';
+
+  @override
+  String get chooseViewers =>
+      'Choisissez au moins une personne qui peut voir ce souvenir.';
+
+  @override
+  String get claimProfileFirst =>
+      'Choisissez le foyer : vous n\'avez pas encore indiqué quelle personne de l\'arbre vous êtes.';
+
+  @override
+  String get changeWhoCanSee => 'Qui peut voir';
 }

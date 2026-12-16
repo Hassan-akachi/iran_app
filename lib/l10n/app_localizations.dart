@@ -3441,6 +3441,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Adopted or fostered'**
   String get legendRaised;
+
+  /// No description provided for @whoCanSee.
+  ///
+  /// In en, this message translates to:
+  /// **'Who can see this?'**
+  String get whoCanSee;
+
+  /// No description provided for @audienceFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Entire family'**
+  String get audienceFamily;
+
+  /// No description provided for @audienceNuclear.
+  ///
+  /// In en, this message translates to:
+  /// **'Nuclear family'**
+  String get audienceNuclear;
+
+  /// No description provided for @audienceExtended.
+  ///
+  /// In en, this message translates to:
+  /// **'Extended family'**
+  String get audienceExtended;
+
+  /// No description provided for @audiencePeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Specific people'**
+  String get audiencePeople;
+
+  /// No description provided for @audienceFamilyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Every member of the family can see it.'**
+  String get audienceFamilyHint;
+
+  /// No description provided for @audienceNuclearHint.
+  ///
+  /// In en, this message translates to:
+  /// **'One household: the person, their current husband or wife (or wives) and their children.'**
+  String get audienceNuclearHint;
+
+  /// No description provided for @audienceExtendedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The person, their parents, children, brothers and sisters, and current husband or wife (or wives).'**
+  String get audienceExtendedHint;
+
+  /// No description provided for @audiencePeopleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the people you choose. You can always see what you added.'**
+  String get audiencePeopleHint;
+
+  /// No description provided for @whoseHousehold.
+  ///
+  /// In en, this message translates to:
+  /// **'Whose household?'**
+  String get whoseHousehold;
+
+  /// No description provided for @meName.
+  ///
+  /// In en, this message translates to:
+  /// **'Me ({name})'**
+  String meName(String name);
+
+  /// No description provided for @audienceWillSee.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 person will see this} other{{count} people will see this}}'**
+  String audienceWillSee(int count);
+
+  /// No description provided for @noAccountYet.
+  ///
+  /// In en, this message translates to:
+  /// **'no account yet'**
+  String get noAccountYet;
+
+  /// No description provided for @tagsAreNotAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Tagging someone says who the memory is about. It doesn\'t share it with them.'**
+  String get tagsAreNotAccess;
+
+  /// No description provided for @chooseViewers.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose at least one person who can see this memory.'**
+  String get chooseViewers;
+
+  /// No description provided for @claimProfileFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose whose household this is: you haven\'t said which person on the tree is you yet.'**
+  String get claimProfileFirst;
+
+  /// No description provided for @changeWhoCanSee.
+  ///
+  /// In en, this message translates to:
+  /// **'Who can see this'**
+  String get changeWhoCanSee;
 }
 
 class _AppLocalizationsDelegate

@@ -199,6 +199,18 @@ class IranApi {
             options: Options(headers: {'Idempotency-Key': idempotencyKey}),
           ))));
 
+  /// Who a NUCLEAR / EXTENDED / FAMILY audience contains. [anchorPersonId] null = my own profile.
+  Future<AudiencePreview> audiencePreview(String familyId, String audience, {String? anchorPersonId}) =>
+      _call(() async => AudiencePreview.fromJson(_map(await _dio.get(
+            '/families/$familyId/memories/audience-preview',
+            queryParameters: {'audience': audience, if (anchorPersonId != null) 'anchorPersonId': anchorPersonId},
+          ))));
+
+  /// Change only who may see a memory (the writer only).
+  Future<Memory> setMemoryAudience(String familyId, String memoryId, Map<String, dynamic> body) =>
+      _call(() async => Memory.fromJson(
+          _map(await _dio.put('/families/$familyId/memories/$memoryId/audience', data: body))));
+
   // ---------------------------------------------------------------- health
 
   Future<HealthSummary> health(String familyId, String personId) => _call(() async =>

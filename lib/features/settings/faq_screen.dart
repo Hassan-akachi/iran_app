@@ -84,9 +84,11 @@ const _faqs = <_Faq>[
   _Faq('Your tree', 'Our family uses a different word. Can we change it?',
       'Yes. Open the family, tap ⓘ → Relationship words, pick the language and type your family’s word. Admins can change words; everyone in the family then sees them. Clear a box to go back to Ìran’s word.'),
   _Faq('Memories', 'Who can see a memory? Only the people tagged in it?',
-      'Everyone in your family on Ìran can see every memory. Choosing people, a generation or the whole family says who the memory is about and where it shows up (on those people’s pages and timelines, or in that generation’s album). It doesn’t hide it from other members. '
-      'Nobody outside your family can browse it. Contributors and above can add memories; you can edit or delete your own, and Editors can edit or delete anyone’s. '
-      'Photos and videos are stored at long, unguessable web addresses, so anyone a member forwards a direct link to could open that one file.'),
+      'You choose, under “Who can see this?” when you add it: the entire family, a nuclear family (one household: a person, their current husband or wife or wives, and their children), an extended family (also their parents, brothers and sisters), or specific people. '
+      'Before you save, Ìran lists the names in the group. You can change it later with “Who can see this” on the memory. Family admins can’t see a memory that wasn’t shared with them. '
+      'Tagging people is separate: it says who the memory is about and where it shows up (their pages and timelines), but it doesn’t share it with them. '
+      'Contributors and above can add memories; you can edit or delete your own, and Editors can edit or delete anyone’s they can see. Only you can change who sees what you added. '
+      'Photos and videos are stored at long, unguessable web addresses, so anyone a member forwards a direct link to could still open that one file. Protecting those links is the next step.'),
   _Faq('Your tree', 'Can Ìran handle several wives, divorce, remarriage or adoption?',
       'Yes. Add each wife or husband with “Add spouse”; they appear side by side in marriage order, each with her own children under her. '
       'To record a divorce, separation or a partner’s death, tap the pencil next to the spouse on someone’s card and set “This marriage has ended”. Ended marriages are drawn dashed. '

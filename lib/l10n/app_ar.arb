@@ -556,5 +556,22 @@
   "lifeAdopted": "{kind, select, FOSTER{كفالة} other{تبنّي}} {name}",
   "lifeLostFormerSpouse": "{gender, select, MALE{وفاة الطليق} FEMALE{وفاة الطليقة} other{وفاة الشريك السابق}} {name}",
   "legendDivorced": "مطلّقان أو منفصلان",
-  "legendRaised": "بالتبني أو الكفالة"
+  "legendRaised": "بالتبني أو الكفالة",
+  "whoCanSee": "من يمكنه رؤية هذه الذكرى؟",
+  "audienceFamily": "العائلة كلها",
+  "audienceNuclear": "الأسرة الصغيرة",
+  "audienceExtended": "العائلة الممتدة",
+  "audiencePeople": "أشخاص محددون",
+  "audienceFamilyHint": "يمكن لكل أفراد العائلة رؤيتها.",
+  "audienceNuclearHint": "بيت واحد: الشخص وزوجه الحالي (أو زوجاته) وأولاده.",
+  "audienceExtendedHint": "الشخص ووالداه وأولاده وإخوته وأخواته وزوجه الحالي (أو زوجاته).",
+  "audiencePeopleHint": "فقط الأشخاص الذين تختارهم. يمكنك دائمًا رؤية ما أضفته.",
+  "whoseHousehold": "بيت من؟",
+  "meName": "أنا ({name})",
+  "audienceWillSee": "{count, plural, =0{لن يرى أحد هذا} =1{شخص واحد سيرى هذا} =2{شخصان سيريان هذا} few{{count} أشخاص سيرون هذا} many{{count} شخصًا سيرون هذا} other{{count} شخص سيرون هذا}}",
+  "noAccountYet": "لا حساب بعد",
+  "tagsAreNotAccess": "الإشارة إلى شخص تعني أن الذكرى عنه، ولا تعني مشاركتها معه.",
+  "chooseViewers": "اختر شخصًا واحدًا على الأقل يمكنه رؤية هذه الذكرى.",
+  "claimProfileFirst": "اختر بيت من: لم تحدد بعد أي شخص في الشجرة هو أنت.",
+  "changeWhoCanSee": "من يمكنه الرؤية"
 }

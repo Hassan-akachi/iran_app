@@ -556,5 +556,22 @@
   "lifeAdopted": "{kind, select, FOSTER{Accueil de} other{Adoption de}} {name}",
   "lifeLostFormerSpouse": "{gender, select, MALE{Décès de son ex-mari} FEMALE{Décès de son ex-épouse} other{Décès de son ex-conjoint}} {name}",
   "legendDivorced": "Divorcés ou séparés",
-  "legendRaised": "Adopté ou accueilli"
+  "legendRaised": "Adopté ou accueilli",
+  "whoCanSee": "Qui peut voir ce souvenir ?",
+  "audienceFamily": "Toute la famille",
+  "audienceNuclear": "Famille proche",
+  "audienceExtended": "Famille élargie",
+  "audiencePeople": "Personnes choisies",
+  "audienceFamilyHint": "Tous les membres de la famille peuvent le voir.",
+  "audienceNuclearHint": "Un foyer : la personne, son mari ou sa femme actuel(le) (ou ses épouses) et ses enfants.",
+  "audienceExtendedHint": "La personne, ses parents, ses enfants, ses frères et sœurs, et son conjoint actuel (ou ses épouses).",
+  "audiencePeopleHint": "Seulement les personnes que vous choisissez. Vous voyez toujours ce que vous avez ajouté.",
+  "whoseHousehold": "Le foyer de qui ?",
+  "meName": "Moi ({name})",
+  "audienceWillSee": "{count, plural, =1{1 personne verra ce souvenir} other{{count} personnes verront ce souvenir}}",
+  "noAccountYet": "pas encore de compte",
+  "tagsAreNotAccess": "Identifier quelqu'un dit de qui parle le souvenir. Cela ne le partage pas avec cette personne.",
+  "chooseViewers": "Choisissez au moins une personne qui peut voir ce souvenir.",
+  "claimProfileFirst": "Choisissez le foyer : vous n'avez pas encore indiqué quelle personne de l'arbre vous êtes.",
+  "changeWhoCanSee": "Qui peut voir"
 }
