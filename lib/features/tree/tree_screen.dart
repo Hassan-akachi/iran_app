@@ -473,6 +473,16 @@ class _TreeCanvasState extends ConsumerState<_TreeCanvas> {
               onMe: me == null ? null : () => _select(me),
             ),
           ),
+          // What the dashed lines mean, only when this family has any.
+          if (_layout.raisedLinks.isNotEmpty || _layout.marriages.any((m) => m.dashed))
+            PositionedDirectional(
+              end: 16,
+              bottom: 16,
+              child: _Legend(
+                divorced: _layout.marriages.any((m) => m.dashed),
+                raised: _layout.raisedLinks.isNotEmpty,
+              ),
+            ),
         ],
       );
 
@@ -540,6 +550,7 @@ class _Controls extends StatelessWidget {
 }
 
 /// Draws partner lines (ochre) and parent → children connectors (grey) behind the cards.
+/// Dashed: a marriage that ended in divorce, or an adoptive/foster parent link (indigo).
 class _LinesPainter extends CustomPainter {
   _LinesPainter(this.layout);
 
@@ -552,19 +563,94 @@ class _LinesPainter extends CustomPainter {
       ..strokeWidth = 2
       ..style = PaintingStyle.stroke;
     for (final line in layout.connectors) {
-      canvas.drawLine(line.first, line.last, connector);
+      _draw(canvas, line, connector);
+    }
+    final raised = Paint()
+      ..color = const Color(0xFF5B6BB5) // mid indigo: readable on light and dark
+      ..strokeWidth = 2
+      ..style = PaintingStyle.stroke;
+    for (final line in layout.raisedLinks) {
+      _draw(canvas, line, raised);
     }
     final marriage = Paint()
       ..color = IranColors.ochreText
       ..strokeWidth = 3
-      ..style = PaintingStyle.stroke;
-    for (final (a, b) in layout.marriages) {
-      canvas.drawLine(a, b, marriage);
+      ..style = PaintingStyle.stroke
+      ..strokeJoin = StrokeJoin.round;
+    for (final line in layout.marriages) {
+      _draw(canvas, line, marriage);
     }
+  }
+
+  static void _draw(Canvas canvas, TreeLine line, Paint paint) {
+    final path = Path()..moveTo(line.points.first.dx, line.points.first.dy);
+    for (final p in line.points.skip(1)) {
+      path.lineTo(p.dx, p.dy);
+    }
+    canvas.drawPath(line.dashed ? _dashed(path, 8, 6) : path, paint);
+  }
+
+  static Path _dashed(Path source, double dash, double gap) {
+    final out = Path();
+    for (final metric in source.computeMetrics()) {
+      var d = 0.0;
+      while (d < metric.length) {
+        out.addPath(metric.extractPath(d, math.min(d + dash, metric.length)), Offset.zero);
+        d += dash + gap;
+      }
+    }
+    return out;
   }
 
   @override
   bool shouldRepaint(_LinesPainter old) => old.layout != layout;
+}
+
+/// A small key for the dashed lines: divorce (ochre) and adoption or fostering (indigo).
+class _Legend extends StatelessWidget {
+  const _Legend({required this.divorced, required this.raised});
+
+  final bool divorced;
+  final bool raised;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget row(Color color, String label) => Row(mainAxisSize: MainAxisSize.min, children: [
+          CustomPaint(size: const Size(22, 8), painter: _DashSample(color)),
+          const SizedBox(width: 6),
+          Text(label, style: const TextStyle(fontSize: 12)),
+        ]);
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+          if (divorced) row(IranColors.ochreText, context.l10n.legendDivorced),
+          if (divorced && raised) const SizedBox(height: 4),
+          if (raised) row(const Color(0xFF5B6BB5), context.l10n.legendRaised),
+        ]),
+      ),
+    );
+  }
+}
+
+class _DashSample extends CustomPainter {
+  _DashSample(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 2.5;
+    for (var x = 0.0; x < size.width; x += 9) {
+      canvas.drawLine(Offset(x, size.height / 2), Offset(math.min(x + 5, size.width), size.height / 2), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DashSample old) => old.color != color;
 }
 
 /// The search box over the tree: suggestions while typing, then "3 of 7 ‹ ›" to hop between matches.

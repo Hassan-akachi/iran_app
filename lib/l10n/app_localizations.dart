@@ -3195,6 +3195,252 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} going'**
   String nGoing(int count);
+
+  /// No description provided for @relGroupParents.
+  ///
+  /// In en, this message translates to:
+  /// **'Parents'**
+  String get relGroupParents;
+
+  /// No description provided for @relGroupSpouses.
+  ///
+  /// In en, this message translates to:
+  /// **'Spouses'**
+  String get relGroupSpouses;
+
+  /// No description provided for @relGroupChildren.
+  ///
+  /// In en, this message translates to:
+  /// **'Children'**
+  String get relGroupChildren;
+
+  /// No description provided for @relGroupSiblings.
+  ///
+  /// In en, this message translates to:
+  /// **'Siblings'**
+  String get relGroupSiblings;
+
+  /// No description provided for @tagAdoptive.
+  ///
+  /// In en, this message translates to:
+  /// **'adoptive'**
+  String get tagAdoptive;
+
+  /// No description provided for @tagAdopted.
+  ///
+  /// In en, this message translates to:
+  /// **'adopted'**
+  String get tagAdopted;
+
+  /// No description provided for @tagFoster.
+  ///
+  /// In en, this message translates to:
+  /// **'foster'**
+  String get tagFoster;
+
+  /// No description provided for @tagHalf.
+  ///
+  /// In en, this message translates to:
+  /// **'half'**
+  String get tagHalf;
+
+  /// No description provided for @marriageNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'marriage {n}'**
+  String marriageNumber(int n);
+
+  /// No description provided for @marriedYear.
+  ///
+  /// In en, this message translates to:
+  /// **'m. {year}'**
+  String marriedYear(String year);
+
+  /// No description provided for @marriageEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'{reason, select, DIVORCED{divorced} SEPARATED{separated} WIDOWED{widowed} other{ended}}'**
+  String marriageEnded(String reason);
+
+  /// No description provided for @linkDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{a} and {b}'**
+  String linkDetailsTitle(String a, String b);
+
+  /// No description provided for @marriageDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Marriage details'**
+  String get marriageDetails;
+
+  /// No description provided for @parentLinkDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'How {parent} is {child}’s parent'**
+  String parentLinkDetails(String parent, String child);
+
+  /// No description provided for @weddingDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Wedding date'**
+  String get weddingDate;
+
+  /// No description provided for @marriageEndedSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'This marriage has ended'**
+  String get marriageEndedSwitch;
+
+  /// No description provided for @endReasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'How it ended'**
+  String get endReasonLabel;
+
+  /// No description provided for @endDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'When it ended'**
+  String get endDateLabel;
+
+  /// No description provided for @reasonDivorced.
+  ///
+  /// In en, this message translates to:
+  /// **'Divorced'**
+  String get reasonDivorced;
+
+  /// No description provided for @reasonSeparated.
+  ///
+  /// In en, this message translates to:
+  /// **'Separated'**
+  String get reasonSeparated;
+
+  /// No description provided for @reasonWidowed.
+  ///
+  /// In en, this message translates to:
+  /// **'A partner died'**
+  String get reasonWidowed;
+
+  /// No description provided for @parentKindLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Kind of parent'**
+  String get parentKindLabel;
+
+  /// No description provided for @kindBirth.
+  ///
+  /// In en, this message translates to:
+  /// **'Birth parent'**
+  String get kindBirth;
+
+  /// No description provided for @kindAdoptive.
+  ///
+  /// In en, this message translates to:
+  /// **'Adoptive parent'**
+  String get kindAdoptive;
+
+  /// No description provided for @kindFoster.
+  ///
+  /// In en, this message translates to:
+  /// **'Foster parent or guardian'**
+  String get kindFoster;
+
+  /// No description provided for @adoptionDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date adopted or taken in'**
+  String get adoptionDate;
+
+  /// No description provided for @healthBirthOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Inherited health patterns only follow birth parents.'**
+  String get healthBirthOnly;
+
+  /// No description provided for @removeLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this link'**
+  String get removeLink;
+
+  /// No description provided for @removeLinkConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the link between {a} and {b}? Both profiles stay on the tree.'**
+  String removeLinkConfirm(String a, String b);
+
+  /// No description provided for @otherParentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Other parent'**
+  String get otherParentLabel;
+
+  /// No description provided for @noOtherParent.
+  ///
+  /// In en, this message translates to:
+  /// **'Not on the tree / unknown'**
+  String get noOtherParent;
+
+  /// No description provided for @newChildKindLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'This child is'**
+  String get newChildKindLabel;
+
+  /// No description provided for @childBornToThem.
+  ///
+  /// In en, this message translates to:
+  /// **'Born to them'**
+  String get childBornToThem;
+
+  /// No description provided for @childAdopted.
+  ///
+  /// In en, this message translates to:
+  /// **'Adopted'**
+  String get childAdopted;
+
+  /// No description provided for @childFostered.
+  ///
+  /// In en, this message translates to:
+  /// **'Fostered or raised'**
+  String get childFostered;
+
+  /// No description provided for @weddingDateOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Wedding date (optional)'**
+  String get weddingDateOptional;
+
+  /// No description provided for @lifeDivorced.
+  ///
+  /// In en, this message translates to:
+  /// **'{reason, select, SEPARATED{Separated from} other{Divorced from}} {name}'**
+  String lifeDivorced(String reason, String name);
+
+  /// No description provided for @lifeAdopted.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind, select, FOSTER{Took in} other{Adopted}} {name}'**
+  String lifeAdopted(String kind, String name);
+
+  /// No description provided for @lifeLostFormerSpouse.
+  ///
+  /// In en, this message translates to:
+  /// **'{gender, select, MALE{Former husband} FEMALE{Former wife} other{Former spouse}} {name} passed away'**
+  String lifeLostFormerSpouse(String gender, String name);
+
+  /// No description provided for @legendDivorced.
+  ///
+  /// In en, this message translates to:
+  /// **'Divorced or separated'**
+  String get legendDivorced;
+
+  /// No description provided for @legendRaised.
+  ///
+  /// In en, this message translates to:
+  /// **'Adopted or fostered'**
+  String get legendRaised;
 }
 
 class _AppLocalizationsDelegate

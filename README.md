@@ -6,7 +6,7 @@
 
 It started with a school assignment: my nephew was asked to draw his family tree and write his family's story, and most of the answers lived in a few elders' memories. Ìran is my attempt to give those answers a home that the whole family can add to.
 
-**Try it:** [web app](https://iran-5528a.web.app) · [Android APK](https://drive.google.com/file/d/1N9QNhfidBXuv8vXS5zj4bGv6V19FBRse/view?usp=drive_link) · [60-second demo](https://drive.google.com/file/d/1qTV96-oz1rje0RAaO-vYhIKKT13AsuTb/view?usp=drive_link). Use the demo family on the sign-in screen to look around.
+**Try it:** [web app](https://iran-5528a.web.app) · [Android APK](LINK-TO-APK) · [60-second demo](LINK-TO-VIDEO). Use the demo family on the sign-in screen to look around.
 
 <table>
 <tr>
@@ -46,9 +46,10 @@ This repository is the Flutter app. The API is a separate Spring Boot project (`
 | Area | What it does |
 | --- | --- |
 | **Family tree** | Figma-style zoom and pan; tap anyone for details. Couples sit side by side and children are centred below. Search ignores tone marks ("abeokuta" finds Abẹ́òkúta). Filters: generation, living or deceased, sex, my direct line. |
+| **Real family structures** | Several wives, each with her own branch of children, in marriage order. Divorce, separation and widowhood (tap the pencil on a spouse), remarriage, step-families, and birth, adoptive or foster parents; an adopted child keeps both families. Divorces and adoptions are drawn dashed, with a legend. |
 | **Join and claim** | Join with an invite code, then tap your card and choose **This is me**. Admins invite relatives with a role, optionally linked to their existing profile. |
 | **Person page** | Profile plus a **life timeline**: born, married, children and grandchildren, losses, and every memory about them. Two columns on wide screens, tabs on phones. |
-| **Relationship words** | "Your ẹ̀gbọ́n", "ابن خال", "nwadiana": the right word for elder/younger, father's/mother's side and more. Families can edit any word. |
+| **Relationship words** | "Your ẹ̀gbọ́n", "ابن خال", "nwadiana", "orogún", "former stepmother", "adoptive father": the right word for elder/younger, father's/mother's side, co-wives, step and half relatives, and more. Families can edit any word. |
 | **Memories** | Photos, **videos** (up to 3 minutes) and **voice notes** recorded in the app (up to 5 minutes), tagged to people, a generation or the whole family. |
 | **Health history** | Conditions, allergies, genotype and blood group. Each record is *only me*, *close family* or *whole family*. "Runs in the family" patterns and sickle-cell odds for couples. Needs explicit consent. |
 | **Calendar and reminders** | Birthdays, anniversaries, remembrance days and events with RSVP, plus push reminders (Firebase). |
@@ -239,7 +240,10 @@ Strings live in `lib/l10n/app_en.arb` (the template), `app_fr.arb` and `app_ar.a
 - **Dates** use `intl` with the app's language (`Intl.defaultLocale` is kept in step in `MaterialApp.builder`).
 - To add a language: copy `app_en.arb` to `app_xx.arb`, translate the values, and add it to `appLanguages` in `lib/l10n/l10n.dart`. `build/untranslated.json` lists anything missing.
 
+## Roadmap
 
+- [ ] Translate the remaining screens (health history, GEDCOM, print options), help articles and the printed book
+- [ ] Calendar titles from the server ("Tolu turns 36") still come in English: send structured fields and word them in the app
 
 ---
 

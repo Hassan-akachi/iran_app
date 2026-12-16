@@ -215,13 +215,26 @@ String ordinal(int n) {
   return '$n$suffix';
 }
 
-/// "Son of Adewale and Morenike Ògúnlèyè" style line, from the tree.
+/// "Son of Adewale and Morenike Ògúnlèyè" style line, from the tree. An adopted child keeps
+/// both families: "Daughter of Kemi and Rasheed; adopted by Femi and Ngozi".
 String? parentage(FamilyGraphData g, Person p) {
   final parents = g.parentsOf(p.id);
   if (parents.isEmpty) return null;
+  String names(Iterable<Person> ps) {
+    final n = ps.map((x) => x.displayName).toList();
+    return n.length == 1 ? n.first : '${n.take(n.length - 1).join(', ')} and ${n.last}';
+  }
+
+  List<Person> ofKind(String kind) => parents.where((x) => g.parentKindOf(x.id, p.id) == kind).toList();
+  final birth = ofKind('BIRTH'), adoptive = ofKind('ADOPTIVE'), foster = ofKind('FOSTER');
   final word = switch (p.gender) { 'MALE' => 'Son', 'FEMALE' => 'Daughter', _ => 'Child' };
-  final names = parents.map((x) => x.displayName).toList();
-  return '$word of ${names.length == 1 ? names.first : '${names.take(names.length - 1).join(', ')} and ${names.last}'}';
+  final parts = <String>[];
+  if (birth.isNotEmpty) parts.add('$word of ${names(birth)}');
+  if (adoptive.isNotEmpty) {
+    parts.add(parts.isEmpty ? 'Adopted ${word.toLowerCase()} of ${names(adoptive)}' : 'adopted by ${names(adoptive)}');
+  }
+  if (foster.isNotEmpty) parts.add('${parts.isEmpty ? 'Raised' : 'raised'} by ${names(foster)}');
+  return parts.join('; ');
 }
 
 /// Places on the map page, projected onto a [width] × [height] box.

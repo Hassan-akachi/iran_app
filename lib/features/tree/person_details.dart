@@ -10,6 +10,7 @@ import '../health/health_screen.dart';
 import '../person/person_page_screen.dart';
 import 'person_avatar.dart';
 import 'person_form_screen.dart';
+import 'relatives_section.dart';
 import '../../l10n/l10n.dart';
 import '../../core/data_saver.dart';
 
@@ -53,12 +54,6 @@ class PersonDetails extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final me = family.myPersonId;
-    final groups = <(String, List<Person>)>[
-      ('Parents', graph.parentsOf(person.id)),
-      ('Spouse', graph.spousesOf(person.id)),
-      ('Children', graph.childrenOf(person.id)),
-      ('Siblings', graph.siblingsOf(person.id)),
-    ].where((g) => g.$2.isNotEmpty).toList();
     final hasContact = person.phone != null || person.currentAddress != null || person.socialLinks.isNotEmpty;
 
     return ListView(
@@ -216,14 +211,13 @@ class PersonDetails extends ConsumerWidget {
             ),
         ],
         const Divider(),
-        for (final g in groups) ...[
-          const SizedBox(height: 8),
-          Text(g.$1, style: const TextStyle(fontSize: 12, color: IranColors.muted)),
-          const SizedBox(height: 6),
-          Wrap(spacing: 6, runSpacing: 6, children: [
-            for (final p in g.$2) ActionChip(label: Text(p.displayName), onPressed: () => onSelect(p.id)),
-          ]),
-        ],
+        RelativesSection(
+          family: family,
+          graph: graph,
+          person: person,
+          onSelect: onSelect,
+          canEdit: onEdit != null,
+        ),
         const SizedBox(height: 16),
         const Divider(),
         const SizedBox(height: 8),

@@ -1178,5 +1178,127 @@
         "type": "int"
       }
     }
-  }
+  },
+  "relGroupParents": "Parents",
+  "relGroupSpouses": "Spouses",
+  "relGroupChildren": "Children",
+  "relGroupSiblings": "Siblings",
+  "tagAdoptive": "adoptive",
+  "tagAdopted": "adopted",
+  "tagFoster": "foster",
+  "tagHalf": "half",
+  "marriageNumber": "marriage {n}",
+  "@marriageNumber": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "marriedYear": "m. {year}",
+  "@marriedYear": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "marriageEnded": "{reason, select, DIVORCED{divorced} SEPARATED{separated} WIDOWED{widowed} other{ended}}",
+  "@marriageEnded": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "linkDetailsTitle": "{a} and {b}",
+  "@linkDetailsTitle": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "marriageDetails": "Marriage details",
+  "parentLinkDetails": "How {parent} is {child}’s parent",
+  "@parentLinkDetails": {
+    "placeholders": {
+      "parent": {
+        "type": "String"
+      },
+      "child": {
+        "type": "String"
+      }
+    }
+  },
+  "weddingDate": "Wedding date",
+  "marriageEndedSwitch": "This marriage has ended",
+  "endReasonLabel": "How it ended",
+  "endDateLabel": "When it ended",
+  "reasonDivorced": "Divorced",
+  "reasonSeparated": "Separated",
+  "reasonWidowed": "A partner died",
+  "parentKindLabel": "Kind of parent",
+  "kindBirth": "Birth parent",
+  "kindAdoptive": "Adoptive parent",
+  "kindFoster": "Foster parent or guardian",
+  "adoptionDate": "Date adopted or taken in",
+  "healthBirthOnly": "Inherited health patterns only follow birth parents.",
+  "removeLink": "Remove this link",
+  "removeLinkConfirm": "Remove the link between {a} and {b}? Both profiles stay on the tree.",
+  "@removeLinkConfirm": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "otherParentLabel": "Other parent",
+  "noOtherParent": "Not on the tree / unknown",
+  "newChildKindLabel": "This child is",
+  "childBornToThem": "Born to them",
+  "childAdopted": "Adopted",
+  "childFostered": "Fostered or raised",
+  "weddingDateOptional": "Wedding date (optional)",
+  "lifeDivorced": "{reason, select, SEPARATED{Separated from} other{Divorced from}} {name}",
+  "@lifeDivorced": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "lifeAdopted": "{kind, select, FOSTER{Took in} other{Adopted}} {name}",
+  "@lifeAdopted": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "lifeLostFormerSpouse": "{gender, select, MALE{Former husband} FEMALE{Former wife} other{Former spouse}} {name} passed away",
+  "@lifeLostFormerSpouse": {
+    "placeholders": {
+      "gender": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "legendDivorced": "Divorced or separated",
+  "legendRaised": "Adopted or fostered"
 }

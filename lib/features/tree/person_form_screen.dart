@@ -68,22 +68,35 @@ class _PersonFormScreenState extends ConsumerState<PersonFormScreen> {
   PickedImage? _pendingPhoto; // picked, previewed, uploaded only on Save
   String? _pendingUploadedId; // set once that upload succeeded (so a failed save doesn't upload twice)
   final List<_SocialRow> _socials = [];
-  bool _alsoOtherParent = true;
+  /// "Add child": which of the anchor's partners is the other parent (null = not on the tree).
+  /// A man with four wives has to say which wife; with one current partner, she's the default.
+  String? _otherParentId;
+  /// "Add parent" / "Add child": BIRTH, ADOPTIVE or FOSTER.
+  String _linkKind = 'BIRTH';
+  /// "Add spouse": optional wedding date.
+  DateTime? _wedding;
   bool _saving = false;
   bool _uploading = false;
 
   Person? get _p => widget.person;
 
-  /// For "Add child": the anchor's partner, who becomes the second parent if ticked.
-  Person? get _otherParent {
-    if (widget.relative != RelativeType.child || widget.anchor == null) return null;
-    final spouses = widget.graph.spousesOf(widget.anchor!.id);
-    return spouses.length == 1 ? spouses.first : null;
+  /// For "Add child": the anchor's partners, in marriage order.
+  List<Person> get _partners {
+    if (widget.relative != RelativeType.child || widget.anchor == null) return const [];
+    return widget.graph.spousesOf(widget.anchor!.id);
   }
 
   @override
   void initState() {
     super.initState();
+    final partners = _partners;
+    if (partners.isNotEmpty) {
+      final current = [
+        for (final p in partners)
+          if (widget.graph.marriage(widget.anchor!.id, p.id)?.endReason == null) p,
+      ];
+      _otherParentId = partners.length == 1 ? partners.first.id : (current.length == 1 ? current.first.id : null);
+    }
     final p = _p;
     final inheritSurname = widget.relative == RelativeType.child || widget.relative == RelativeType.sibling;
     _text = {
@@ -226,18 +239,20 @@ class _PersonFormScreenState extends ConsumerState<PersonFormScreen> {
         if (anchor != null) {
           switch (widget.relative!) {
             case RelativeType.parent:
-              await api.createRelationship(familyId, created.id, anchor.id, 'PARENT_OF');
+              await api.createRelationship(familyId, created.id, anchor.id, 'PARENT_OF', parentKind: _linkKind);
             case RelativeType.child:
-              await api.createRelationship(familyId, anchor.id, created.id, 'PARENT_OF');
-              final other = _otherParent;
-              if (other != null && _alsoOtherParent) {
-                await api.createRelationship(familyId, other.id, created.id, 'PARENT_OF');
+              await api.createRelationship(familyId, anchor.id, created.id, 'PARENT_OF', parentKind: _linkKind);
+              final other = _otherParentId;
+              if (other != null) {
+                await api.createRelationship(familyId, other, created.id, 'PARENT_OF', parentKind: _linkKind);
               }
             case RelativeType.spouse:
-              await api.createRelationship(familyId, anchor.id, created.id, 'SPOUSE_OF');
+              await api.createRelationship(familyId, anchor.id, created.id, 'SPOUSE_OF', startDate: _wedding);
             case RelativeType.sibling:
+              // Same parents, each the same kind of parent as for the anchor.
               for (final parent in widget.graph.parentsOf(anchor.id)) {
-                await api.createRelationship(familyId, parent.id, created.id, 'PARENT_OF');
+                await api.createRelationship(familyId, parent.id, created.id, 'PARENT_OF',
+                    parentKind: widget.graph.parentKindOf(parent.id, anchor.id));
               }
           }
         }
@@ -254,6 +269,70 @@ class _PersonFormScreenState extends ConsumerState<PersonFormScreen> {
         });
       }
     }
+  }
+
+  /// How the new person joins the tree: which partner is the other parent, birth or adopted,
+  /// and a wedding date for a new spouse.
+  List<Widget> _relationshipFields(BuildContext context) {
+    final l = context.l10n;
+    final type = widget.relative;
+    if (type == null || widget.anchor == null || type == RelativeType.sibling) return const [];
+    final anchor = widget.anchor!;
+    Widget chips(Map<String, String> options) => Wrap(spacing: 6, runSpacing: 6, children: [
+          for (final e in options.entries)
+            ChoiceChip(
+              label: Text(e.value),
+              selected: _linkKind == e.key,
+              onSelected: (_) => setState(() => _linkKind = e.key),
+            ),
+        ]);
+    return [
+      if (type == RelativeType.child && _partners.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: DropdownButtonFormField<String?>(
+            initialValue: _otherParentId,
+            isExpanded: true,
+            decoration: InputDecoration(labelText: l.otherParentLabel),
+            items: [
+              for (final p in _partners)
+                DropdownMenuItem(
+                  value: p.id,
+                  child: Text([
+                    p.displayName,
+                    if (widget.graph.marriageOrder(anchor.id, p.id) != null)
+                      l.marriageNumber(widget.graph.marriageOrder(anchor.id, p.id)!),
+                  ].join(' · '), overflow: TextOverflow.ellipsis),
+                ),
+              DropdownMenuItem(value: null, child: Text(l.noOtherParent)),
+            ],
+            onChanged: (v) => setState(() => _otherParentId = v),
+          ),
+        ),
+      if (type == RelativeType.child) ...[
+        const SizedBox(height: 12),
+        Text(l.newChildKindLabel, style: const TextStyle(fontSize: 12, color: IranColors.muted)),
+        const SizedBox(height: 6),
+        chips({'BIRTH': l.childBornToThem, 'ADOPTIVE': l.childAdopted, 'FOSTER': l.childFostered}),
+      ],
+      if (type == RelativeType.parent) ...[
+        const SizedBox(height: 12),
+        Text(l.parentKindLabel, style: const TextStyle(fontSize: 12, color: IranColors.muted)),
+        const SizedBox(height: 6),
+        chips({'BIRTH': l.kindBirth, 'ADOPTIVE': l.kindAdoptive, 'FOSTER': l.kindFoster}),
+      ],
+      if (type == RelativeType.spouse)
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: const Icon(Icons.favorite_border),
+          title: Text(l.weddingDateOptional),
+          subtitle: Text(formatDate(_wedding) ?? l.notSet),
+          onTap: () async {
+            final d = await _pickDate(_wedding);
+            if (d != null) setState(() => _wedding = d);
+          },
+        ),
+    ];
   }
 
   void _snack(String text) {
@@ -340,13 +419,7 @@ class _PersonFormScreenState extends ConsumerState<PersonFormScreen> {
                       style: const TextStyle(fontSize: 12, color: IranColors.muted)),
               ]),
             ),
-            if (_otherParent != null)
-              CheckboxListTile(
-                contentPadding: EdgeInsets.zero,
-                value: _alsoOtherParent,
-                onChanged: (v) => setState(() => _alsoOtherParent = v ?? true),
-                title: Text(context.l10n.alsoChildOf(_otherParent!.displayName)),
-              ),
+            ..._relationshipFields(context),
             _Section(context.l10n.sectionName),
             _field('firstName', context.l10n.firstName, required: true, caps: TextCapitalization.words),
             _field('middleName', context.l10n.middleName, caps: TextCapitalization.words),

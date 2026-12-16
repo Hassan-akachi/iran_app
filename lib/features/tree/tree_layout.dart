@@ -3,14 +3,32 @@ import 'dart:ui' show Offset, Size;
 
 import '../../data/models.dart';
 
+/// One drawn line: a polyline, solid or dashed.
+class TreeLine {
+  const TreeLine(this.points, {this.dashed = false});
+
+  final List<Offset> points;
+
+  /// Marriages: ended in divorce or separation. Parent links: adoption or fostering.
+  final bool dashed;
+}
+
 /// Works out where every person card goes on the canvas, and the lines between them.
 ///
 /// The idea (a simplified "tidy tree"):
-///  - A UNIT is a blood relative plus any spouse who married in (no parents on this tree).
-///    Couples are drawn side by side.
-///  - A unit's WIDTH is the larger of its own cards and all its children's units side by side.
-///  - Children are centred under their parents; each generation is one row.
+///  - A UNIT is a blood relative plus the people who married in (no parents on this tree).
+///  - One partner: the couple side by side, their children centred under both (as before).
+///  - Several partners (a man with four wives, a woman who remarried): each partner gets a
+///    SEGMENT with her own children under her, in marriage order: [Pa][1st wife][2nd wife]...
+///    A partner's other spouse who also married in (a widow's second husband) sits right after
+///    her, with their children under him.
+///  - A unit's WIDTH is the larger of its cards and its children's units side by side.
 /// Everything is measured bottom-up (width), then placed top-down (x), so subtrees never overlap.
+///
+/// Lines:
+///  - Partners next to each other: a short straight line. Not next to each other: a "lane"
+///    that rises above the row and comes down on the partner, so lines never cross cards.
+///  - Divorce or separation: dashed. Adoption or fostering: a dashed parent line.
 class TreeLayout {
   static const cardWidth = 180.0;
   static const cardHeight = 76.0;
@@ -18,18 +36,22 @@ class TreeLayout {
   static const spouseGap = 24.0; // between partners
   static const rowGap = 120.0; // vertical space for the connector lines
   static const margin = 80.0;
+  static const laneStep = 9.0; // vertical spacing between marriage lanes above a row
 
-  TreeLayout._(this.positions, this.size, this.marriages, this.connectors, this.marriedIn);
+  TreeLayout._(this.positions, this.size, this.marriages, this.connectors, this.raisedLinks, this.marriedIn);
 
   /// Top-left corner of each person's card.
   final Map<String, Offset> positions;
   final Size size;
 
-  /// Lines between partners.
-  final List<(Offset, Offset)> marriages;
+  /// Lines between partners (dashed when divorced or separated).
+  final List<TreeLine> marriages;
 
-  /// Parent → children connectors: polylines (down, across, down).
-  final List<List<Offset>> connectors;
+  /// Birth parent → children connectors.
+  final List<TreeLine> connectors;
+
+  /// Adoptive and foster parent → children connectors (drawn dashed).
+  final List<TreeLine> raisedLinks;
 
   /// People who joined by marriage (drawn with a different avatar colour).
   final Set<String> marriedIn;
@@ -42,34 +64,73 @@ class TreeLayout {
     int byAge(String a, String b) => order[a]!.compareTo(order[b]!);
 
     bool hasParents(String id) => (g.parents[id] ?? const []).isNotEmpty;
+    List<String> spousesOf(String id) => g.spouses[id] ?? const <String>[]; // in marriage order
+    List<String> kidsOf(String id) => g.children[id] ?? const <String>[];
     final placed = <String>{};
     final marriedIn = <String>{};
 
     _Unit build(String id, int depth) {
       placed.add(id);
-      final partners = (g.spouses[id] ?? const <String>[])
-          .where((s) => !hasParents(s) && !placed.contains(s))
-          .toList();
-      placed.addAll(partners);
-      if (hasParents(id)) marriedIn.addAll(partners);
 
-      final kidIds = <String>{
-        for (final p in [id, ...partners]) ...(g.children[p] ?? const <String>[]),
-      }.where((k) => !placed.contains(k)).toList()
-        ..sort(byAge);
-
-      final kids = <_Unit>[];
-      for (final k in kidIds) {
-        if (!placed.contains(k)) kids.add(build(k, depth + 1));
+      // The chain of partners: id's spouses who married in, each followed by any of HER other
+      // spouses who also married in (Iyabode → her second husband Ganiyu).
+      final chain = <String>[];
+      for (final p in spousesOf(id)) {
+        if (hasParents(p) || placed.contains(p)) continue;
+        chain.add(p);
+        placed.add(p);
+        for (final q in spousesOf(p)) {
+          if (q == id || hasParents(q) || placed.contains(q)) continue;
+          chain.add(q);
+          placed.add(q);
+        }
       }
-      return _Unit(id, partners, kids, depth);
+      if (hasParents(id)) marriedIn.addAll(chain); // a founder's wives are founders too
+
+      List<_Unit> unitsFor(Iterable<String> ids) {
+        final list = ids.where((k) => !placed.contains(k)).toSet().toList()..sort(byAge);
+        final out = <_Unit>[];
+        for (final k in list) {
+          if (!placed.contains(k)) out.add(build(k, depth + 1));
+        }
+        return out;
+      }
+
+      // One partner, nobody else in the chain: the classic couple, children centred under both.
+      if (chain.length <= 1) {
+        final kids = unitsFor([for (final p in [id, ...chain]) ...kidsOf(p)]);
+        return _Unit.couple(id, chain, kids, depth);
+      }
+
+      // Several partners: each one's children go under her. A child's segment is the chain
+      // member who is their other parent (nearest to the end of the chain wins, so Ganiyu's son
+      // sits under Ganiyu, not under Iyabode). Children of id alone stay under id.
+      String segmentOf(String kid) {
+        final ps = g.parents[kid] ?? const <String>[];
+        for (final m in chain.reversed) {
+          if (ps.contains(m)) return m;
+        }
+        return id;
+      }
+
+      final bySegment = <String, List<String>>{};
+      for (final m in [id, ...chain]) {
+        for (final k in kidsOf(m)) {
+          if (!placed.contains(k)) (bySegment[segmentOf(k)] ??= []).add(k);
+        }
+      }
+      final segments = <_Segment>[];
+      for (final m in [id, ...chain]) {
+        segments.add(_Segment(m, unitsFor(bySegment[m] ?? const [])));
+      }
+      return _Unit.multi(segments, depth);
     }
 
     // Roots: oldest ancestors (no parents, and not married to someone who has parents).
     final roots = <_Unit>[];
     for (final p in g.people) {
       if (placed.contains(p.id)) continue;
-      final rootCandidate = !hasParents(p.id) && !(g.spouses[p.id] ?? const <String>[]).any(hasParents);
+      final rootCandidate = !hasParents(p.id) && !spousesOf(p.id).any(hasParents);
       if (rootCandidate) roots.add(build(p.id, 0));
     }
     // Anyone left (e.g. not connected to the rest yet) becomes their own small tree.
@@ -93,75 +154,187 @@ class TreeLayout {
 
     Offset c(String id) => positions[id]! + const Offset(cardWidth / 2, cardHeight / 2);
 
-    // Partner lines (each couple once).
-    final marriages = <(Offset, Offset)>[];
-    final seen = <String>{};
+    // Cards per row, left to right, to tell whether two partners sit next to each other.
+    final rows = <double, List<String>>{};
+    for (final e in positions.entries) {
+      (rows[e.value.dy] ??= []).add(e.key);
+    }
+    for (final r in rows.values) {
+      r.sort((a, b) => positions[a]!.dx.compareTo(positions[b]!.dx));
+    }
+    bool adjacent(String a, String b) {
+      final pa = positions[a]!, pb = positions[b]!;
+      if (pa.dy != pb.dy) return false;
+      final row = rows[pa.dy]!;
+      return (row.indexOf(a) - row.indexOf(b)).abs() == 1;
+    }
+
+    // ---- Partner lines
+    final marriages = <TreeLine>[];
+    final lanesUsed = <String, int>{}; // per person: lanes already leaving their card
     for (final r in g.relationships.where((r) => !r.isParent)) {
-      final key = ([r.from, r.to]..sort()).join();
-      if (seen.add(key) && positions.containsKey(r.from) && positions.containsKey(r.to)) {
-        marriages.add((c(r.from), c(r.to)));
+      if (!positions.containsKey(r.from) || !positions.containsKey(r.to)) continue;
+      final a = positions[r.from]!, b = positions[r.to]!;
+      final dashed = r.endedByChoice;
+      if (adjacent(r.from, r.to)) {
+        final (l, rt) = a.dx < b.dx ? (a, b) : (b, a);
+        final y = l.dy + cardHeight / 2;
+        marriages.add(TreeLine([Offset(l.dx + cardWidth, y), Offset(rt.dx, y)], dashed: dashed));
+      } else if (a.dy == b.dy) {
+        // A lane over the cards in between, leaving the partner with more spouses (the "hub").
+        final hub = spousesOf(r.from).length >= spousesOf(r.to).length ? r.from : r.to;
+        final other = hub == r.from ? r.to : r.from;
+        final k = lanesUsed[hub] = (lanesUsed[hub] ?? -1) + 1;
+        final top = a.dy;
+        final laneY = top - 14 - laneStep * k;
+        // Leave from the side of the card facing the partner, away from the centre where the
+        // line from this person's own parents comes down. Higher lanes start nearer the centre,
+        // so a lane's upright never crosses a lower lane.
+        final dir = positions[other]!.dx > positions[hub]!.dx ? 1 : -1;
+        final hubX = positions[hub]!.dx + cardWidth / 2 + dir * math.max(6.0, 45.0 - 10.0 * k);
+        final otherX = c(other).dx;
+        marriages.add(TreeLine(
+          [Offset(hubX, top), Offset(hubX, laneY), Offset(otherX, laneY), Offset(otherX, top)],
+          dashed: dashed,
+        ));
+      } else {
+        marriages.add(TreeLine([c(r.from), c(r.to)], dashed: dashed));
       }
     }
 
-    // Children grouped by their set of parents → one "bus" line per group.
+    // ---- Parent → children: one "bus" per set of parents, separately for birth and for
+    // adoptive/foster links (dashed), so an adopted child shows both families.
     final groups = <String, List<String>>{};
     for (final p in g.people) {
-      final ps = [...(g.parents[p.id] ?? const <String>[])]..sort();
-      if (ps.isNotEmpty) (groups[ps.join(',')] ??= []).add(p.id);
+      final byKind = <String, List<String>>{};
+      for (final parent in g.parents[p.id] ?? const <String>[]) {
+        final kind = g.parentKindOf(parent, p.id) == 'BIRTH' ? 'B' : g.parentKindOf(parent, p.id);
+        (byKind[kind] ??= []).add(parent);
+      }
+      byKind.forEach((kind, ps) {
+        ps.sort();
+        (groups['$kind:${ps.join(',')}'] ??= []).add(p.id);
+      });
     }
-    final connectors = <List<Offset>>[];
+    final connectors = <TreeLine>[];
+    final raisedLinks = <TreeLine>[];
     groups.forEach((key, kids) {
-      final parentIds = key.split(',').where(positions.containsKey).toList();
+      final kind = key.substring(0, key.indexOf(':'));
+      final dashed = kind != 'B';
+      final out = dashed ? raisedLinks : connectors;
+      final parentIds = key.substring(key.indexOf(':') + 1).split(',').where(positions.containsKey).toList();
       if (parentIds.isEmpty) return;
-      final pc = parentIds.map(c).toList();
-      final startX = pc.map((o) => o.dx).reduce((a, b) => a + b) / pc.length;
-      final sameRowCouple = pc.length == 2 && pc[0].dy == pc[1].dy;
-      // From the middle of the partner line, or from the bottom of a single parent's card.
-      final startY = sameRowCouple ? pc[0].dy : pc[0].dy + cardHeight / 2;
-      final childTop = kids.map((k) => positions[k]!.dy).reduce(math.min);
-      final busY = childTop - rowGap / 2;
-      final xs = [...kids.map((k) => c(k).dx), startX];
+      final kidX = kids.map((k) => c(k).dx).reduce((a, b) => a + b) / kids.length;
 
-      connectors.add([Offset(startX, startY), Offset(startX, busY)]);
-      connectors.add([Offset(xs.reduce(math.min), busY), Offset(xs.reduce(math.max), busY)]);
+      // Start: the middle of the line between two partners who sit side by side; otherwise the
+      // bottom of the parent nearest the children (the wife whose branch they're in).
+      late Offset start;
+      if (parentIds.length == 2 && adjacent(parentIds[0], parentIds[1])) {
+        final pa = c(parentIds[0]), pb = c(parentIds[1]);
+        start = Offset((pa.dx + pb.dx) / 2, pa.dy);
+      } else {
+        final nearest = parentIds.reduce((a, b) => (c(a).dx - kidX).abs() <= (c(b).dx - kidX).abs() ? a : b);
+        start = Offset(c(nearest).dx, positions[nearest]!.dy + cardHeight);
+      }
+      final childTop = kids.map((k) => positions[k]!.dy).reduce(math.min);
+      final busY = childTop - rowGap / 2 + (dashed ? 12 : 0);
+      final xs = [...kids.map((k) => c(k).dx), start.dx];
+
+      out.add(TreeLine([start, Offset(start.dx, busY)], dashed: dashed));
+      out.add(TreeLine([Offset(xs.reduce(math.min), busY), Offset(xs.reduce(math.max), busY)], dashed: dashed));
       for (final k in kids) {
-        connectors.add([Offset(c(k).dx, busY), Offset(c(k).dx, positions[k]!.dy)]);
+        out.add(TreeLine([Offset(c(k).dx, busY), Offset(c(k).dx, positions[k]!.dy)], dashed: dashed));
       }
     });
 
-    return TreeLayout._(positions, size, marriages, connectors, marriedIn);
+    return TreeLayout._(positions, size, marriages, connectors, raisedLinks, marriedIn);
   }
 }
 
-class _Unit {
-  _Unit(this.id, this.partners, this.kids, this.depth) {
-    final cards = 1 + partners.length;
-    ownWidth = cards * TreeLayout.cardWidth + partners.length * TreeLayout.spouseGap;
-    childrenWidth = kids.isEmpty
+/// A partner in a multi-partner unit, with the children placed under her.
+class _Segment {
+  _Segment(this.id, this.kids) {
+    kidsWidth = kids.isEmpty
         ? 0
         : kids.map((k) => k.width).reduce((a, b) => a + b) + TreeLayout.siblingGap * (kids.length - 1);
-    width = math.max(ownWidth, childrenWidth);
+    width = math.max(TreeLayout.cardWidth, kidsWidth);
   }
 
   final String id;
-  final List<String> partners;
   final List<_Unit> kids;
-  final int depth;
-  late final double ownWidth;
-  late final double childrenWidth;
+  late final double kidsWidth;
   late final double width;
+}
+
+class _Unit {
+  /// A person with at most one partner: cards side by side, children centred under both.
+  _Unit.couple(String id, List<String> partners, List<_Unit> kids, this.depth)
+      : segments = null,
+        _cards = [id, ...partners],
+        _kids = kids {
+    final cards = _cards.length;
+    final ownWidth = cards * TreeLayout.cardWidth + (cards - 1) * TreeLayout.spouseGap;
+    final childrenWidth = kids.isEmpty
+        ? 0.0
+        : kids.map((k) => k.width).reduce((a, b) => a + b) + TreeLayout.siblingGap * (kids.length - 1);
+    _ownWidth = ownWidth;
+    _childrenWidth = childrenWidth;
+    width = math.max(ownWidth, childrenWidth);
+  }
+
+  /// A person with several partners: one segment each, side by side.
+  _Unit.multi(List<_Segment> this.segments, this.depth)
+      : _cards = const [],
+        _kids = const [] {
+    var w = 0.0;
+    for (var i = 0; i < segments!.length; i++) {
+      if (i > 0) w += _gap(segments![i - 1], segments![i]);
+      w += segments![i].width;
+    }
+    width = w;
+    _ownWidth = w;
+    _childrenWidth = w;
+  }
+
+  final int depth;
+  final List<_Segment>? segments;
+  final List<String> _cards;
+  final List<_Unit> _kids;
+  late final double _ownWidth;
+  late final double _childrenWidth;
+  late final double width;
+
+  /// Partners without children can sit close; branches with children need sibling spacing.
+  static double _gap(_Segment a, _Segment b) =>
+      a.kids.isEmpty && b.kids.isEmpty ? TreeLayout.spouseGap : TreeLayout.siblingGap;
 
   void place(double left, Map<String, Offset> out) {
     final y = TreeLayout.margin + depth * (TreeLayout.cardHeight + TreeLayout.rowGap);
-    var x = left + (width - ownWidth) / 2;
-    for (final p in [id, ...partners]) {
-      out[p] = Offset(x, y);
-      x += TreeLayout.cardWidth + TreeLayout.spouseGap;
+    final segs = segments;
+    if (segs == null) {
+      var x = left + (width - _ownWidth) / 2;
+      for (final p in _cards) {
+        out[p] = Offset(x, y);
+        x += TreeLayout.cardWidth + TreeLayout.spouseGap;
+      }
+      x = left + (width - _childrenWidth) / 2;
+      for (final k in _kids) {
+        k.place(x, out);
+        x += k.width + TreeLayout.siblingGap;
+      }
+      return;
     }
-    x = left + (width - childrenWidth) / 2;
-    for (final k in kids) {
-      k.place(x, out);
-      x += k.width + TreeLayout.siblingGap;
+    var x = left;
+    for (var i = 0; i < segs.length; i++) {
+      final s = segs[i];
+      if (i > 0) x += _gap(segs[i - 1], s);
+      out[s.id] = Offset(x + (s.width - TreeLayout.cardWidth) / 2, y);
+      var kx = x + (s.width - s.kidsWidth) / 2;
+      for (final k in s.kids) {
+        k.place(kx, out);
+        kx += k.width + TreeLayout.siblingGap;
+      }
+      x += s.width;
     }
   }
 }

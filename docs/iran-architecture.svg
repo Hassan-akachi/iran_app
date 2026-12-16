@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1040" viewBox="0 0 1600 1040" font-family="Inter, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1E2A5A"/>
+    </marker>
+    <marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#C88A1E"/>
+    </marker>
+  </defs>
+  <rect width="1600" height="1040" fill="#FFFFFF"/>
+
+  <!-- title -->
+  <text x="90" y="72" font-size="38" font-weight="700" fill="#1E2A5A">Ìran: how it fits together</text>
+  <text x="90" y="108" font-size="20" fill="#737A88">One Flutter app for Android, iOS and the web, one Spring Boot API, and a few managed services</text>
+
+  <!-- clients -->
+  <rect x="300" y="150" width="1000" height="150" rx="18" fill="#F4F1EA" stroke="#1E2A5A" stroke-width="2.5"/>
+  <text x="330" y="192" font-size="26" font-weight="700" fill="#1E2A5A">Flutter app</text>
+  <text x="330" y="222" font-size="18" fill="#4A5060">Riverpod · Dio · offline cache · English, French, Arabic (RTL)</text>
+  <g font-size="19" font-weight="600" fill="#1E2A5A" text-anchor="middle">
+    <rect x="860" y="176" width="120" height="44" rx="22" fill="#FFFFFF" stroke="#1E2A5A" stroke-width="1.5"/><text x="920" y="205">Android</text>
+    <rect x="995" y="176" width="120" height="44" rx="22" fill="#FFFFFF" stroke="#1E2A5A" stroke-width="1.5"/><text x="1055" y="205">iOS</text>
+    <rect x="1130" y="176" width="140" height="44" rx="22" fill="#FFFFFF" stroke="#1E2A5A" stroke-width="1.5"/><text x="1200" y="205">Web</text>
+  </g>
+  <text x="330" y="270" font-size="17" fill="#737A88">Tree, profiles, memories, calendar, map, dues, family book (PDF made on the device)</text>
+
+  <!-- app -> api -->
+  <line x1="800" y1="300" x2="800" y2="380" stroke="#1E2A5A" stroke-width="3" marker-end="url(#a)"/>
+  <text x="815" y="347" font-size="18" fill="#1E2A5A">HTTPS REST /api/v1 · JWT</text>
+
+  <!-- app -> cloudinary (direct upload) -->
+  <path d="M1300,225 H1500 V770" fill="none" stroke="#C88A1E" stroke-width="3" stroke-dasharray="9 7" marker-end="url(#o)"/>
+  <text x="1318" y="215" font-size="17" fill="#A8741A">signed direct upload</text>
+
+  <!-- API -->
+  <rect x="140" y="385" width="1320" height="290" rx="18" fill="#1E2A5A"/>
+  <text x="175" y="430" font-size="26" font-weight="700" fill="#FFFFFF">Spring Boot API</text>
+  <text x="400" y="430" font-size="19" fill="#C9CEDD">Java 21 · modular monolith · on Render</text>
+  <g font-size="18" font-weight="600" fill="#FFFFFF">
+    <rect x="175" y="455" width="300" height="56" rx="10" fill="#2E3B70"/><text x="195" y="490">Auth &amp; per-family roles</text>
+    <rect x="495" y="455" width="300" height="56" rx="10" fill="#2E3B70"/><text x="515" y="490">Family tree &amp; kinship engine</text>
+    <rect x="815" y="455" width="300" height="56" rx="10" fill="#2E3B70"/><text x="835" y="490">Memories &amp; media</text>
+    <rect x="1135" y="455" width="290" height="56" rx="10" fill="#2E3B70"/><text x="1155" y="490">Calendar &amp; reminders</text>
+    <rect x="175" y="525" width="300" height="56" rx="10" fill="#2E3B70"/><text x="195" y="560">Health (privacy per record)</text>
+    <rect x="495" y="525" width="300" height="56" rx="10" fill="#2E3B70"/><text x="515" y="560">Migration map (geocoding)</text>
+    <rect x="815" y="525" width="300" height="56" rx="10" fill="#2E3B70"/><text x="835" y="560">Dues &amp; remembrance</text>
+    <rect x="1135" y="525" width="290" height="56" rx="10" fill="#E0A63A"/><text x="1155" y="560" fill="#1E2A5A">Job worker (outbox)</text>
+  </g>
+  <text x="175" y="630" font-size="17" fill="#C9CEDD">Flyway migrations · rate limiting · tree cache (Caffeine / Redis) · GEDCOM import/export · Prometheus metrics</text>
+
+  <!-- api -> services -->
+  <g stroke="#1E2A5A" stroke-width="3" fill="none">
+    <line x1="225" y1="675" x2="225" y2="768" marker-end="url(#a)"/>
+    <line x1="525" y1="675" x2="525" y2="768" marker-end="url(#a)"/>
+    <line x1="825" y1="675" x2="825" y2="768" marker-end="url(#a)"/>
+    <line x1="1125" y1="675" x2="1125" y2="768" marker-end="url(#a)"/>
+    <line x1="1425" y1="675" x2="1425" y2="768" marker-end="url(#a)"/>
+  </g>
+  <g font-size="15" fill="#4A5060">
+    <text x="237" y="728">SQL (JPA / JDBC)</text>
+    <text x="535" y="728">SMTP</text>
+    <text x="837" y="728">1 request/second</text>
+    <text x="1137" y="728">push</text>
+    <text x="1413" y="728" text-anchor="end">sign uploads, delete files</text>
+  </g>
+
+  <!-- services -->
+  <g>
+    <rect x="90" y="775" width="270" height="150" rx="16" fill="#FFFFFF" stroke="#1E2A5A" stroke-width="2.5"/>
+    <text x="110" y="815" font-size="22" font-weight="700" fill="#1E2A5A">PostgreSQL</text>
+    <text x="110" y="843" font-size="17" fill="#737A88">Neon</text>
+    <text x="110" y="875" font-size="16" fill="#4A5060">People, relationships, memories</text>
+    <text x="110" y="898" font-size="16" fill="#4A5060">events, health, dues, jobs</text>
+
+    <rect x="390" y="775" width="270" height="150" rx="16" fill="#FFFFFF" stroke="#1E2A5A" stroke-width="2.5"/>
+    <text x="410" y="815" font-size="22" font-weight="700" fill="#1E2A5A">Email</text>
+    <text x="410" y="843" font-size="17" fill="#737A88">any SMTP provider</text>
+    <text x="410" y="875" font-size="16" fill="#4A5060">Reminders and a weekly</text>
+    <text x="410" y="898" font-size="16" fill="#4A5060">family digest</text>
+
+    <rect x="690" y="775" width="270" height="150" rx="16" fill="#FFFFFF" stroke="#1E2A5A" stroke-width="2.5"/>
+    <text x="710" y="815" font-size="22" font-weight="700" fill="#1E2A5A">OpenStreetMap</text>
+    <text x="710" y="843" font-size="17" fill="#737A88">Nominatim + map tiles</text>
+    <text x="710" y="875" font-size="16" fill="#4A5060">Hometowns and cities</text>
+    <text x="710" y="898" font-size="16" fill="#4A5060">to map coordinates</text>
+
+    <rect x="990" y="775" width="270" height="150" rx="16" fill="#FFFFFF" stroke="#1E2A5A" stroke-width="2.5"/>
+    <text x="1010" y="815" font-size="22" font-weight="700" fill="#1E2A5A">Firebase Cloud</text>
+    <text x="1010" y="843" font-size="22" font-weight="700" fill="#1E2A5A">Messaging</text>
+    <text x="1010" y="875" font-size="16" fill="#4A5060">Birthday and event</text>
+    <text x="1010" y="898" font-size="16" fill="#4A5060">push notifications</text>
+
+    <rect x="1290" y="775" width="270" height="150" rx="16" fill="#FFFFFF" stroke="#C88A1E" stroke-width="2.5"/>
+    <text x="1310" y="815" font-size="22" font-weight="700" fill="#1E2A5A">Cloudinary</text>
+    <text x="1310" y="843" font-size="17" fill="#737A88">media CDN</text>
+    <text x="1310" y="875" font-size="16" fill="#4A5060">Photos, videos and</text>
+    <text x="1310" y="898" font-size="16" fill="#4A5060">voice notes</text>
+  </g>
+
+  <!-- legend -->
+  <line x1="90" y1="985" x2="140" y2="985" stroke="#1E2A5A" stroke-width="3"/>
+  <text x="152" y="991" font-size="17" fill="#4A5060">called by the API</text>
+  <line x1="340" y1="985" x2="390" y2="985" stroke="#C88A1E" stroke-width="3" stroke-dasharray="9 7"/>
+  <text x="402" y="991" font-size="17" fill="#4A5060">straight from the app: files never pass through the API server</text>
+</svg>

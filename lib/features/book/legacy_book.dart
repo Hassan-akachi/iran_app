@@ -766,7 +766,14 @@ List<pw.Widget> _chapter(Chapter c, BookPart part, BookData d, _Styles st, doubl
     if (place(p.residence) != null) (p.living ? 'Lives in' : 'Lived in', p.residence!),
     if (place(p.occupation) != null) ('Work', p.occupation!),
     if (place(p.education) != null) ('Education', p.education!),
-    if (spouses.isNotEmpty) ('Married', spouses.map((s) => s.displayName).join(', ')),
+    if (spouses.isNotEmpty)
+      ('Married', spouses.map((s) {
+        final m = g.marriage(p.id, s.id);
+        final ended = m != null && m.endedByChoice
+            ? ' (${m.endReason == 'SEPARATED' ? 'separated' : 'divorced'}${m.endDate != null ? ' ${m.endDate!.year}' : ''})'
+            : '';
+        return '${s.displayName}$ended';
+      }).join(', ')),
     if (children.isNotEmpty) ('Children', children.map((x) => x.displayName).join(', ')),
     if (p.deathDate != null)
       ('Passed away', [

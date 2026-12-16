@@ -189,6 +189,7 @@ final _muted = PdfColor.fromInt(0xFF737A88);
 final _line = PdfColor.fromInt(0xFFB9BDC7);
 final _cardFill = PdfColor.fromInt(0xFFFFFFFF);
 final _marriedInFill = PdfColor.fromInt(0xFFF5F2EC);
+final _raised = PdfColor.fromInt(0xFF5B6BB5);
 
 bool _visible(Offset? pos, double scale, Offset offset, double w, double h) {
   if (pos == null) return false;
@@ -224,6 +225,12 @@ pw.Widget _headerBlock(MyFamily family, FamilyGraphData graph, String printed, S
           pw.Container(width: 14, height: 1.5, color: _line),
           pw.SizedBox(width: 4),
           pw.Text('parent – child', style: pw.TextStyle(fontSize: 8, color: _muted)),
+          pw.SizedBox(width: 10),
+          pw.Container(width: 14, height: 1.5, color: _raised),
+          pw.SizedBox(width: 4),
+          pw.Text('adopted or fostered (dashed)', style: pw.TextStyle(fontSize: 8, color: _muted)),
+          pw.SizedBox(width: 10),
+          pw.Text('- - - divorced', style: pw.TextStyle(fontSize: 8, color: _ochreText)),
         ]),
       ]),
     ]),
@@ -231,29 +238,33 @@ pw.Widget _headerBlock(MyFamily family, FamilyGraphData graph, String printed, S
 }
 
 /// Connectors and marriage lines. PDF drawing has its origin at the BOTTOM-left, so y is flipped.
+/// Dashed: divorce (ochre) and adoptive/foster links (indigo).
 void _lines(PdfGraphics canvas, PdfPoint size, TreeLayout layout, double s, Offset o) {
   double x(double v) => v * s - o.dx;
   double y(double v) => size.y - (v * s - o.dy);
 
-  canvas
-    ..setStrokeColor(_line)
-    ..setLineWidth(math.max(0.5, 2 * s));
-  for (final line in layout.connectors) {
-    canvas
-      ..moveTo(x(line.first.dx), y(line.first.dy))
-      ..lineTo(x(line.last.dx), y(line.last.dy));
+  void stroke(Iterable<TreeLine> lines, PdfColor color, double width) {
+    for (final dashed in [false, true]) {
+      final batch = lines.where((l) => l.dashed == dashed).toList();
+      if (batch.isEmpty) continue;
+      canvas
+        ..setStrokeColor(color)
+        ..setLineWidth(width)
+        ..setLineDashPattern(dashed ? [math.max(2, 8 * s), math.max(1.5, 6 * s)] : []);
+      for (final line in batch) {
+        canvas.moveTo(x(line.points.first.dx), y(line.points.first.dy));
+        for (final p in line.points.skip(1)) {
+          canvas.lineTo(x(p.dx), y(p.dy));
+        }
+      }
+      canvas.strokePath();
+    }
+    canvas.setLineDashPattern([]);
   }
-  canvas.strokePath();
 
-  canvas
-    ..setStrokeColor(_ochre)
-    ..setLineWidth(math.max(0.8, 3 * s));
-  for (final (a, b) in layout.marriages) {
-    canvas
-      ..moveTo(x(a.dx), y(a.dy))
-      ..lineTo(x(b.dx), y(b.dy));
-  }
-  canvas.strokePath();
+  stroke(layout.connectors, _line, math.max(0.5, 2 * s));
+  stroke(layout.raisedLinks, _raised, math.max(0.5, 2 * s));
+  stroke(layout.marriages, _ochre, math.max(0.8, 3 * s));
 }
 
 pw.Widget _card(Person p, double s, {required bool me, required bool marriedIn, required bool hideDates}) {

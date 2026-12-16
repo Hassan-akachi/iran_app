@@ -83,6 +83,15 @@ const _faqs = <_Faq>[
       'Yes. Settings → Relationship words: choose English, Yorùbá, Igbo, Hausa, French or Arabic. Ìran picks the right word from the family tree: in Yorùbá an older brother is ẹ̀gbọ́n and a younger one àbúrò (birth dates are needed for that); in Arabic your father’s brother is عم and your mother’s brother خال. The English word is shown underneath.'),
   _Faq('Your tree', 'Our family uses a different word. Can we change it?',
       'Yes. Open the family, tap ⓘ → Relationship words, pick the language and type your family’s word. Admins can change words; everyone in the family then sees them. Clear a box to go back to Ìran’s word.'),
+  _Faq('Memories', 'Who can see a memory? Only the people tagged in it?',
+      'Everyone in your family on Ìran can see every memory. Choosing people, a generation or the whole family says who the memory is about and where it shows up (on those people’s pages and timelines, or in that generation’s album). It doesn’t hide it from other members. '
+      'Nobody outside your family can browse it. Contributors and above can add memories; you can edit or delete your own, and Editors can edit or delete anyone’s. '
+      'Photos and videos are stored at long, unguessable web addresses, so anyone a member forwards a direct link to could open that one file.'),
+  _Faq('Your tree', 'Can Ìran handle several wives, divorce, remarriage or adoption?',
+      'Yes. Add each wife or husband with “Add spouse”; they appear side by side in marriage order, each with her own children under her. '
+      'To record a divorce, separation or a partner’s death, tap the pencil next to the spouse on someone’s card and set “This marriage has ended”. Ended marriages are drawn dashed. '
+      'When adding a child, choose which partner is the other parent, and whether the child was born to them, adopted or fostered. An adopted child can keep their birth parents on the tree too. '
+      'Relationship words follow: co-wife (orogún), stepmother, half-brother, former husband, adoptive father. Inherited health patterns only follow birth parents.'),
   _Faq('Memories', 'Can I add videos or voice notes to a memory?',
       'Yes. In Add memory, tap Video to choose or record a video (up to 3 minutes, 50 MB), or Voice note to record a story, a greeting or a song (up to 5 minutes). You can listen before saving, and everything uploads when you tap Save. Recording an elder’s stories is one of the best ways to keep them.'),
   _Faq('Your tree', 'What is the life timeline?',

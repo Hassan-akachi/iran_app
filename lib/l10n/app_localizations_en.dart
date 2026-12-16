@@ -1883,4 +1883,177 @@ class AppLocalizationsEn extends AppLocalizations {
   String nGoing(int count) {
     return '$count going';
   }
+
+  @override
+  String get relGroupParents => 'Parents';
+
+  @override
+  String get relGroupSpouses => 'Spouses';
+
+  @override
+  String get relGroupChildren => 'Children';
+
+  @override
+  String get relGroupSiblings => 'Siblings';
+
+  @override
+  String get tagAdoptive => 'adoptive';
+
+  @override
+  String get tagAdopted => 'adopted';
+
+  @override
+  String get tagFoster => 'foster';
+
+  @override
+  String get tagHalf => 'half';
+
+  @override
+  String marriageNumber(int n) {
+    return 'marriage $n';
+  }
+
+  @override
+  String marriedYear(String year) {
+    return 'm. $year';
+  }
+
+  @override
+  String marriageEnded(String reason) {
+    String _temp0 = intl.Intl.selectLogic(
+      reason,
+      {
+        'DIVORCED': 'divorced',
+        'SEPARATED': 'separated',
+        'WIDOWED': 'widowed',
+        'other': 'ended',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String linkDetailsTitle(String a, String b) {
+    return '$a and $b';
+  }
+
+  @override
+  String get marriageDetails => 'Marriage details';
+
+  @override
+  String parentLinkDetails(String parent, String child) {
+    return 'How $parent is $child’s parent';
+  }
+
+  @override
+  String get weddingDate => 'Wedding date';
+
+  @override
+  String get marriageEndedSwitch => 'This marriage has ended';
+
+  @override
+  String get endReasonLabel => 'How it ended';
+
+  @override
+  String get endDateLabel => 'When it ended';
+
+  @override
+  String get reasonDivorced => 'Divorced';
+
+  @override
+  String get reasonSeparated => 'Separated';
+
+  @override
+  String get reasonWidowed => 'A partner died';
+
+  @override
+  String get parentKindLabel => 'Kind of parent';
+
+  @override
+  String get kindBirth => 'Birth parent';
+
+  @override
+  String get kindAdoptive => 'Adoptive parent';
+
+  @override
+  String get kindFoster => 'Foster parent or guardian';
+
+  @override
+  String get adoptionDate => 'Date adopted or taken in';
+
+  @override
+  String get healthBirthOnly =>
+      'Inherited health patterns only follow birth parents.';
+
+  @override
+  String get removeLink => 'Remove this link';
+
+  @override
+  String removeLinkConfirm(String a, String b) {
+    return 'Remove the link between $a and $b? Both profiles stay on the tree.';
+  }
+
+  @override
+  String get otherParentLabel => 'Other parent';
+
+  @override
+  String get noOtherParent => 'Not on the tree / unknown';
+
+  @override
+  String get newChildKindLabel => 'This child is';
+
+  @override
+  String get childBornToThem => 'Born to them';
+
+  @override
+  String get childAdopted => 'Adopted';
+
+  @override
+  String get childFostered => 'Fostered or raised';
+
+  @override
+  String get weddingDateOptional => 'Wedding date (optional)';
+
+  @override
+  String lifeDivorced(String reason, String name) {
+    String _temp0 = intl.Intl.selectLogic(
+      reason,
+      {
+        'SEPARATED': 'Separated from',
+        'other': 'Divorced from',
+      },
+    );
+    return '$_temp0 $name';
+  }
+
+  @override
+  String lifeAdopted(String kind, String name) {
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'FOSTER': 'Took in',
+        'other': 'Adopted',
+      },
+    );
+    return '$_temp0 $name';
+  }
+
+  @override
+  String lifeLostFormerSpouse(String gender, String name) {
+    String _temp0 = intl.Intl.selectLogic(
+      gender,
+      {
+        'MALE': 'Former husband',
+        'FEMALE': 'Former wife',
+        'other': 'Former spouse',
+      },
+    );
+    return '$_temp0 $name passed away';
+  }
+
+  @override
+  String get legendDivorced => 'Divorced or separated';
+
+  @override
+  String get legendRaised => 'Adopted or fostered';
 }

@@ -1896,4 +1896,177 @@ class AppLocalizationsAr extends AppLocalizations {
   String nGoing(int count) {
     return '$count سيحضرون';
   }
+
+  @override
+  String get relGroupParents => 'الوالدان';
+
+  @override
+  String get relGroupSpouses => 'الأزواج';
+
+  @override
+  String get relGroupChildren => 'الأبناء';
+
+  @override
+  String get relGroupSiblings => 'الإخوة';
+
+  @override
+  String get tagAdoptive => 'بالتبني';
+
+  @override
+  String get tagAdopted => 'بالتبني';
+
+  @override
+  String get tagFoster => 'بالكفالة';
+
+  @override
+  String get tagHalf => 'غير شقيق';
+
+  @override
+  String marriageNumber(int n) {
+    return 'الزواج $n';
+  }
+
+  @override
+  String marriedYear(String year) {
+    return 'تزوّجا $year';
+  }
+
+  @override
+  String marriageEnded(String reason) {
+    String _temp0 = intl.Intl.selectLogic(
+      reason,
+      {
+        'DIVORCED': 'طلاق',
+        'SEPARATED': 'انفصال',
+        'WIDOWED': 'ترمّل',
+        'other': 'انتهى',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String linkDetailsTitle(String a, String b) {
+    return '$a و$b';
+  }
+
+  @override
+  String get marriageDetails => 'تفاصيل الزواج';
+
+  @override
+  String parentLinkDetails(String parent, String child) {
+    return 'كيف يكون $parent والدًا لـ$child';
+  }
+
+  @override
+  String get weddingDate => 'تاريخ الزواج';
+
+  @override
+  String get marriageEndedSwitch => 'انتهى هذا الزواج';
+
+  @override
+  String get endReasonLabel => 'كيف انتهى';
+
+  @override
+  String get endDateLabel => 'تاريخ الانتهاء';
+
+  @override
+  String get reasonDivorced => 'طلاق';
+
+  @override
+  String get reasonSeparated => 'انفصال';
+
+  @override
+  String get reasonWidowed => 'وفاة أحد الزوجين';
+
+  @override
+  String get parentKindLabel => 'نوع الوالد';
+
+  @override
+  String get kindBirth => 'والد بيولوجي';
+
+  @override
+  String get kindAdoptive => 'والد بالتبني';
+
+  @override
+  String get kindFoster => 'كافل أو وصي';
+
+  @override
+  String get adoptionDate => 'تاريخ التبني أو الكفالة';
+
+  @override
+  String get healthBirthOnly =>
+      'الأنماط الصحية الوراثية تتبع الوالدين البيولوجيين فقط.';
+
+  @override
+  String get removeLink => 'إزالة هذه الصلة';
+
+  @override
+  String removeLinkConfirm(String a, String b) {
+    return 'إزالة الصلة بين $a و$b؟ يبقى الملفان في الشجرة.';
+  }
+
+  @override
+  String get otherParentLabel => 'الوالد الآخر';
+
+  @override
+  String get noOtherParent => 'غير موجود في الشجرة / غير معروف';
+
+  @override
+  String get newChildKindLabel => 'هذا الطفل';
+
+  @override
+  String get childBornToThem => 'مولود لهما';
+
+  @override
+  String get childAdopted => 'متبنّى';
+
+  @override
+  String get childFostered => 'مكفول أو تمت تربيته';
+
+  @override
+  String get weddingDateOptional => 'تاريخ الزواج (اختياري)';
+
+  @override
+  String lifeDivorced(String reason, String name) {
+    String _temp0 = intl.Intl.selectLogic(
+      reason,
+      {
+        'SEPARATED': 'الانفصال عن',
+        'other': 'الطلاق من',
+      },
+    );
+    return '$_temp0 $name';
+  }
+
+  @override
+  String lifeAdopted(String kind, String name) {
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'FOSTER': 'كفالة',
+        'other': 'تبنّي',
+      },
+    );
+    return '$_temp0 $name';
+  }
+
+  @override
+  String lifeLostFormerSpouse(String gender, String name) {
+    String _temp0 = intl.Intl.selectLogic(
+      gender,
+      {
+        'MALE': 'وفاة الطليق',
+        'FEMALE': 'وفاة الطليقة',
+        'other': 'وفاة الشريك السابق',
+      },
+    );
+    return '$_temp0 $name';
+  }
+
+  @override
+  String get legendDivorced => 'مطلّقان أو منفصلان';
+
+  @override
+  String get legendRaised => 'بالتبني أو الكفالة';
 }

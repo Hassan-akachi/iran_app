@@ -174,6 +174,8 @@ class _EventTile extends StatelessWidget {
   (IconData, Color) get _style => switch (event.kind) {
         LifeEventKind.born => (Icons.child_friendly_outlined, const Color(0xFF3E8E5E)),
         LifeEventKind.married => (Icons.favorite_border, IranColors.ochre),
+        LifeEventKind.divorced => (Icons.heart_broken_outlined, IranColors.muted),
+        LifeEventKind.adopted => (Icons.family_restroom, const Color(0xFF5B6BB5)),
         LifeEventKind.childBorn => (Icons.cake_outlined, const Color(0xFF3E8E5E)),
         LifeEventKind.grandchildBorn => (Icons.cake_outlined, const Color(0xFF6BAA84)),
         LifeEventKind.loss => (Icons.local_florist_outlined, IranColors.muted),
@@ -310,9 +312,14 @@ class _L10nLifeWords extends LifeWords {
   @override
   String grandchildBorn(String gender, String name) => l.lifeGrandchildBorn(gender, name);
   @override
+  String divorced(String reason, String name) => l.lifeDivorced(reason, name);
+  @override
+  String adopted(String kind, String name) => l.lifeAdopted(kind, name);
+  @override
   String lost(String rel, String gender, String name) => switch (rel) {
         'parent' => l.lifeLostParent(gender, name),
         'spouse' => l.lifeLostSpouse(gender, name),
+        'formerSpouse' => l.lifeLostFormerSpouse(gender, name),
         _ => l.lifeLostChild(gender, name),
       };
   @override

@@ -62,8 +62,29 @@ class IranApi {
       () async => Person.fromJson(_map(await _dio.put('/families/$familyId/persons/$personId', data: body))));
 
   /// type: PARENT_OF (from = parent, to = child) or SPOUSE_OF.
-  Future<void> createRelationship(String familyId, String from, String to, String type) => _call(() =>
-      _dio.post('/families/$familyId/relationships', data: {'fromPersonId': from, 'toPersonId': to, 'type': type}));
+  /// parentKind (PARENT_OF): BIRTH (default), ADOPTIVE or FOSTER. startDate (SPOUSE_OF): wedding date.
+  Future<void> createRelationship(String familyId, String from, String to, String type,
+          {String? parentKind, DateTime? startDate}) =>
+      _call(() => _dio.post('/families/$familyId/relationships', data: {
+            'fromPersonId': from,
+            'toPersonId': to,
+            'type': type,
+            if (parentKind != null) 'parentKind': parentKind,
+            if (startDate != null) 'startDate': isoDate(startDate),
+          }));
+
+  /// Change a link's details: wedding date, divorce or widowhood, or birth/adoptive/foster.
+  Future<void> updateRelationship(String familyId, String relationshipId,
+          {DateTime? startDate, DateTime? endDate, String? parentKind, String? endReason}) =>
+      _call(() => _dio.put('/families/$familyId/relationships/$relationshipId', data: {
+            'startDate': isoDate(startDate),
+            'endDate': isoDate(endDate),
+            'parentKind': parentKind,
+            'endReason': endReason,
+          }));
+
+  Future<void> deleteRelationship(String familyId, String relationshipId) =>
+      _call(() => _dio.delete('/families/$familyId/relationships/$relationshipId'));
 
   // ---------- calendar & events ----------
 

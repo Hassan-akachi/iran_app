@@ -267,15 +267,37 @@ class Person {
 }
 
 class Relationship {
-  Relationship({required this.id, required this.from, required this.to, required this.type, this.startDate});
+  Relationship({
+    required this.id,
+    required this.from,
+    required this.to,
+    required this.type,
+    this.startDate,
+    this.endDate,
+    this.parentKind,
+    this.endReason,
+  });
 
   final String id;
   final String from;
   final String to;
   final String type; // PARENT_OF or SPOUSE_OF
+  /// SPOUSE_OF: wedding date. PARENT_OF: adoption or fostering date, if any.
   final DateTime? startDate;
+  /// SPOUSE_OF: when the marriage ended (divorce, separation or a partner's death).
+  final DateTime? endDate;
+  /// PARENT_OF: BIRTH, ADOPTIVE or FOSTER.
+  final String? parentKind;
+  /// SPOUSE_OF: DIVORCED, SEPARATED or WIDOWED (null = still married, or not recorded).
+  final String? endReason;
 
   bool get isParent => type == 'PARENT_OF';
+  bool get isBirth => !isParent || (parentKind ?? 'BIRTH') == 'BIRTH';
+  /// Divorced or separated: drawn dashed, and the words say "former".
+  bool get endedByChoice => endReason == 'DIVORCED' || endReason == 'SEPARATED';
+
+  static const parentKinds = ['BIRTH', 'ADOPTIVE', 'FOSTER'];
+  static const endReasons = ['DIVORCED', 'SEPARATED', 'WIDOWED'];
 
   factory Relationship.fromJson(Map<String, dynamic> j) => Relationship(
         id: j['id'] as String,
@@ -283,6 +305,9 @@ class Relationship {
         to: j['toPersonId'] as String,
         type: j['type'] as String,
         startDate: _date(j['startDate']),
+        endDate: _date(j['endDate']),
+        parentKind: j['parentKind'] as String?,
+        endReason: j['endReason'] as String?,
       );
 }
 
@@ -300,7 +325,40 @@ class FamilyGraphData {
         (spouses[r.from] ??= []).add(r.to);
         (spouses[r.to] ??= []).add(r.from);
       }
+      _byPair[_pairKey(r.from, r.to, r.isParent)] = r;
     }
+    // Several spouses: oldest marriage first (1st wife, 2nd wife...); unknown dates last.
+    for (final entry in spouses.entries) {
+      entry.value.sort((a, b) {
+        final da = marriage(entry.key, a)?.startDate, db = marriage(entry.key, b)?.startDate;
+        if (da == null && db == null) return 0;
+        if (da == null) return 1;
+        if (db == null) return -1;
+        return da.compareTo(db);
+      });
+    }
+  }
+
+  final Map<String, Relationship> _byPair = {};
+
+  static String _pairKey(String a, String b, bool parent) =>
+      parent ? '$a>$b' : (a.compareTo(b) < 0 ? '$a|$b' : '$b|$a');
+
+  /// The SPOUSE_OF link between two people, if any.
+  Relationship? marriage(String a, String b) => _byPair[_pairKey(a, b, false)];
+
+  /// The PARENT_OF link from parent to child, if any.
+  Relationship? parentLink(String parent, String child) => _byPair[_pairKey(parent, child, true)];
+
+  /// BIRTH, ADOPTIVE or FOSTER.
+  String parentKindOf(String parent, String child) => parentLink(parent, child)?.parentKind ?? 'BIRTH';
+
+  /// 1 for a first wife or husband, 2 for the second... (by wedding date), or null with one spouse.
+  int? marriageOrder(String person, String spouse) {
+    final all = spouses[person] ?? const <String>[];
+    if (all.length < 2) return null;
+    final i = all.indexOf(spouse);
+    return i < 0 ? null : i + 1;
   }
 
   final String familyName;
@@ -321,6 +379,16 @@ class FamilyGraphData {
     final mine = parents[id] ?? [];
     if (mine.isEmpty) return [];
     return people.where((p) => p.id != id && (parents[p.id] ?? []).any(mine.contains)).toList();
+  }
+
+  /// How a sibling is a sibling: 'full', 'half' (one shared birth parent) or 'adoptive'
+  /// (linked only through adoption or fostering).
+  String siblingKind(String a, String b) {
+    Set<String> birth(String x) => {for (final p in parents[x] ?? const <String>[]) if (parentKindOf(p, x) == 'BIRTH') p};
+    final shared = birth(a).intersection(birth(b));
+    if (shared.isEmpty) return 'adoptive';
+    if (shared.length == 1 && (birth(a).length >= 2 || birth(b).length >= 2)) return 'half';
+    return 'full';
   }
 
   factory FamilyGraphData.fromJson(Map<String, dynamic> j) => FamilyGraphData(

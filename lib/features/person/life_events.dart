@@ -1,7 +1,7 @@
 import '../../data/models.dart';
 
 /// What kind of moment a timeline entry is.
-enum LifeEventKind { born, married, childBorn, grandchildBorn, loss, memory, died }
+enum LifeEventKind { born, married, divorced, childBorn, adopted, grandchildBorn, loss, memory, died }
 
 /// One entry on a person's life timeline.
 class LifeEvent {
@@ -43,17 +43,39 @@ List<LifeEvent> buildLifeEvents(FamilyGraphData g, Person p, List<Memory> memori
   for (final r in g.relationships) {
     if (r.isParent || (r.from != p.id && r.to != p.id)) continue;
     final other = g.byId[r.from == p.id ? r.to : r.from];
-    if (other == null || r.startDate == null) continue;
-    out.add(LifeEvent(
-      kind: LifeEventKind.married,
-      title: words.married(other.displayName),
-      date: r.startDate,
-      otherPersonId: other.id,
-    ));
+    if (other == null) continue;
+    if (r.startDate != null) {
+      out.add(LifeEvent(
+        kind: LifeEventKind.married,
+        title: words.married(other.displayName),
+        date: r.startDate,
+        otherPersonId: other.id,
+      ));
+    }
+    if (r.endedByChoice && r.endDate != null) {
+      out.add(LifeEvent(
+        kind: LifeEventKind.divorced,
+        title: words.divorced(r.endReason!, other.displayName),
+        date: r.endDate,
+        otherPersonId: other.id,
+      ));
+    }
   }
 
   for (final child in g.childrenOf(p.id)) {
-    if (inLife(child.birthDate)) {
+    final kind = g.parentKindOf(p.id, child.id);
+    if (kind != 'BIRTH') {
+      // An adopted or fostered child joins the timeline on the day they came, if it's known.
+      final came = g.parentLink(p.id, child.id)?.startDate;
+      if (inLife(came)) {
+        out.add(LifeEvent(
+          kind: LifeEventKind.adopted,
+          title: words.adopted(kind, child.displayName),
+          date: came,
+          otherPersonId: child.id,
+        ));
+      }
+    } else if (inLife(child.birthDate)) {
       out.add(LifeEvent(
         kind: LifeEventKind.childBorn,
         title: words.childBorn(child.gender, child.displayName),
@@ -81,9 +103,12 @@ List<LifeEvent> buildLifeEvents(FamilyGraphData g, Person p, List<Memory> memori
   ]) {
     for (final other in people) {
       if (!inLife(other.deathDate)) continue;
+      // An ex-wife who died after the divorce is a former wife on this timeline.
+      final m = rel == 'spouse' ? g.marriage(p.id, other.id) : null;
+      final former = m != null && m.endedByChoice && (m.endDate == null || m.endDate!.isBefore(other.deathDate!));
       out.add(LifeEvent(
         kind: LifeEventKind.loss,
-        title: words.lost(rel, other.gender, other.displayName),
+        title: words.lost(former ? 'formerSpouse' : rel, other.gender, other.displayName),
         date: other.deathDate,
         otherPersonId: other.id,
       ));
@@ -126,14 +151,19 @@ class LifeWords {
 
   String born(String name) => '$name was born';
   String married(String name) => 'Married $name';
+  /// [reason]: DIVORCED or SEPARATED.
+  String divorced(String reason, String name) => '${reason == 'SEPARATED' ? 'Separated from' : 'Divorced from'} $name';
+  /// [kind]: ADOPTIVE or FOSTER.
+  String adopted(String kind, String name) => '${kind == 'FOSTER' ? 'Took in' : 'Adopted'} $name';
   String childBorn(String gender, String name) => '${_word(gender, 'Son', 'Daughter', 'Child')} $name was born';
   String grandchildBorn(String gender, String name) =>
       '${_word(gender, 'Grandson', 'Granddaughter', 'Grandchild')} $name was born';
 
-  /// [rel]: 'parent', 'spouse' or 'child'.
+  /// [rel]: 'parent', 'spouse', 'formerSpouse' or 'child'.
   String lost(String rel, String gender, String name) => '${switch (rel) {
         'parent' => _word(gender, 'Father', 'Mother', 'Parent'),
         'spouse' => _word(gender, 'Husband', 'Wife', 'Spouse'),
+        'formerSpouse' => _word(gender, 'Former husband', 'Former wife', 'Former spouse'),
         _ => _word(gender, 'Son', 'Daughter', 'Child'),
       }} $name passed away';
   String died(String name) => '$name passed away';
