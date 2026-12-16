@@ -6,7 +6,7 @@
 
 It started with a school assignment: my nephew was asked to draw his family tree and write his family's story, and most of the answers lived in a few elders' memories. Ìran is my attempt to give those answers a home that the whole family can add to.
 
-**Try it:** [web app](https://iran-5528a.web.app) · [Android APK](LINK-TO-APK) · [60-second demo](LINK-TO-VIDEO). Use the demo family on the sign-in screen to look around.
+**Try it:** [web app](https://iran-5528a.web.app) · [Android APK](https://github.com/Hassan-akachi/iran_app/releases/latest/download/iran.apk) (Android 7+, install from your browser and allow "unknown apps"). Use the demo family on the sign-in screen to look around.
 
 <table>
 <tr>
